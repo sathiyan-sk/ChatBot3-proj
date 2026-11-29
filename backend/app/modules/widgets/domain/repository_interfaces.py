@@ -23,6 +23,7 @@ class WidgetRepositoryInterface(ABC):
         accent_color: str | None,
         starter_prompts: list[str] | None,
         is_enabled: bool,
+        page_text_selection_enabled: bool,
     ) -> Widget:
         raise NotImplementedError
 
@@ -62,6 +63,7 @@ class WidgetRepositoryInterface(ABC):
         accent_color: str | None,
         starter_prompts: list[str] | None,
         is_enabled: bool,
+        page_text_selection_enabled: bool,
     ) -> Widget:
         raise NotImplementedError
 

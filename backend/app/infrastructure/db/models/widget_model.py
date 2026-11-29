@@ -142,6 +142,13 @@ class WidgetModel(
         server_default="true",
     )
 
+    page_text_selection_enabled: Mapped[bool] = mapped_column(
+        Boolean,
+        nullable=False,
+        default=True,
+        server_default="true",
+    )
+
     application = relationship(
         "ApplicationModel",
         back_populates="widgets",

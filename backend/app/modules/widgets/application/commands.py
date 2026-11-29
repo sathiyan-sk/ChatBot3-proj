@@ -17,6 +17,7 @@ class CreateWidgetCommand:
     accent_color: str | None
     starter_prompts: list[str] | None
     is_enabled: bool
+    page_text_selection_enabled: bool
 
 
 @dataclass(slots=True, frozen=True)
@@ -32,3 +33,4 @@ class UpdateWidgetCommand:
     accent_color: str | None
     starter_prompts: list[str] | None
     is_enabled: bool
+    page_text_selection_enabled: bool

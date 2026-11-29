@@ -20,5 +20,6 @@ class Widget:
     accent_color: str | None
     starter_prompts: list[str] | None
     is_enabled: bool
+    page_text_selection_enabled: bool
     created_at: datetime
     updated_at: datetime

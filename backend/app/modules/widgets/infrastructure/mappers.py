@@ -23,6 +23,7 @@ def map_widget_model_to_entity(
         accent_color=model.accent_color,
         starter_prompts=model.starter_prompts,
         is_enabled=model.is_enabled,
+        page_text_selection_enabled=model.page_text_selection_enabled,
         created_at=model.created_at,
         updated_at=model.updated_at,
     )

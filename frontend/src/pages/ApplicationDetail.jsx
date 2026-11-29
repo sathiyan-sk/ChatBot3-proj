@@ -255,6 +255,7 @@ export default function ApplicationDetail() {
   const [launcherLabel, setLauncherLabel] = useState("Chat with us");
   const [placeholderText, setPlaceholderText] = useState("Type your message...");
   const [isWidgetEnabled, setIsWidgetEnabled] = useState(true);
+  const [pageTextSelectionEnabled, setPageTextSelectionEnabled] = useState(true);
 
   // Accent colour is loaded from and saved to the widgets API.
   const [widgetAccent, setWidgetAccent] = useState(DEFAULT_WIDGET_ACCENT);
@@ -358,6 +359,9 @@ export default function ApplicationDetail() {
           );
           setPlaceholderText(widgetRes.data.placeholder_text || "Type your message...");
           setIsWidgetEnabled(widgetRes.data.is_enabled);
+          setPageTextSelectionEnabled(
+            widgetRes.data.page_text_selection_enabled !== false
+          );
           setWidgetAccent(widgetRes.data.accent_color || DEFAULT_WIDGET_ACCENT);
           // Backend-persisted starter prompt chips.
           setStarterPrompts(
@@ -377,6 +381,7 @@ export default function ApplicationDetail() {
           setLauncherLabel("Chat with us");
           setPlaceholderText("Type your message...");
           setIsWidgetEnabled(true);
+          setPageTextSelectionEnabled(true);
           setWidgetAccent(DEFAULT_WIDGET_ACCENT);
           setStarterPrompts(DEFAULT_STARTER_PROMPTS);
         }
@@ -580,6 +585,7 @@ export default function ApplicationDetail() {
           accent_color: widgetAccent,
           starter_prompts: starterPrompts,
           is_enabled: isWidgetEnabled,
+          page_text_selection_enabled: pageTextSelectionEnabled,
         });
       } else {
         try {
@@ -596,6 +602,7 @@ export default function ApplicationDetail() {
             accent_color: widgetAccent,
             starter_prompts: starterPrompts,
             is_enabled: isWidgetEnabled,
+            page_text_selection_enabled: pageTextSelectionEnabled,
           });
         } catch (error) {
           if (error.response?.status === 409) {
@@ -611,6 +618,7 @@ export default function ApplicationDetail() {
               accent_color: widgetAccent,
               starter_prompts: starterPrompts,
               is_enabled: isWidgetEnabled,
+              page_text_selection_enabled: pageTextSelectionEnabled,
             });
           } else {
             throw error;
@@ -1925,12 +1933,35 @@ export default function ApplicationDetail() {
                     </p>
                   </div>
 
-                  <CheckboxRow
-                    id="widget-enabled"
-                    checked={isWidgetEnabled}
-                    onChange={(e) => setIsWidgetEnabled(e.target.checked)}
-                    label="Widget is enabled and visible"
-                  />
+                  <fieldset className="space-y-3 rounded-card border border-white/[0.08] p-4">
+                    <legend className="px-2 text-card-title text-white text-[14px]">
+                      Widget availability & interactions
+                    </legend>
+                    <div className="rounded-control border border-white/[0.06] bg-white/[0.02] p-3">
+                      <CheckboxRow
+                        id="widget-enabled"
+                        checked={isWidgetEnabled}
+                        onChange={(event) => setIsWidgetEnabled(event.target.checked)}
+                        label="Enable chat widget"
+                      />
+                      <p className="ml-[26px] mt-1 text-[10px] leading-relaxed text-slate-500">
+                        Show the widget to visitors on the application&apos;s website.
+                      </p>
+                    </div>
+                    <div className="rounded-control border border-white/[0.06] bg-white/[0.02] p-3">
+                      <CheckboxRow
+                        id="widget-page-text-selection"
+                        checked={pageTextSelectionEnabled}
+                        onChange={(event) => setPageTextSelectionEnabled(event.target.checked)}
+                        disabled={!isWidgetEnabled}
+                        label="Ask about selected page text"
+                      />
+                      <p className="ml-[26px] mt-1 text-[10px] leading-relaxed text-slate-500">
+                        Let visitors select text on the page and click its question bubble to send
+                        it to the assistant.
+                      </p>
+                    </div>
+                  </fieldset>
 
                   <div className="pt-4 border-t border-white/[0.06] flex items-center justify-end">
                     <Button

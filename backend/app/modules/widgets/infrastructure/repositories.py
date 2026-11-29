@@ -44,6 +44,7 @@ class SqlAlchemyWidgetRepository(
         accent_color: str | None,
         starter_prompts: list[str] | None,
         is_enabled: bool,
+        page_text_selection_enabled: bool,
     ) -> Widget:
         model = WidgetModel(
             application_id=str(
@@ -60,6 +61,7 @@ class SqlAlchemyWidgetRepository(
             accent_color=accent_color,
             starter_prompts=starter_prompts,
             is_enabled=is_enabled,
+            page_text_selection_enabled=page_text_selection_enabled,
         )
 
         self._session.add(model)
@@ -140,6 +142,7 @@ class SqlAlchemyWidgetRepository(
         accent_color: str | None,
         starter_prompts: list[str] | None,
         is_enabled: bool,
+        page_text_selection_enabled: bool,
     ) -> Widget:
         statement = select(WidgetModel).where(
             WidgetModel.id == str(widget_id),
@@ -164,6 +167,7 @@ class SqlAlchemyWidgetRepository(
         model.accent_color = accent_color
         model.starter_prompts = starter_prompts
         model.is_enabled = is_enabled
+        model.page_text_selection_enabled = page_text_selection_enabled
 
         self._session.flush()
         self._session.refresh(model)

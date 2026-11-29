@@ -72,6 +72,7 @@ class WidgetApplicationService:
                 command.starter_prompts,
             ),
             is_enabled=command.is_enabled,
+            page_text_selection_enabled=command.page_text_selection_enabled,
         )
 
         return self._to_dto(created)
@@ -117,6 +118,7 @@ class WidgetApplicationService:
                 else widget.starter_prompts
             ),
             "is_enabled": widget.is_enabled,
+            "page_text_selection_enabled": widget.page_text_selection_enabled,
         }
 
     def get_by_application_id(
@@ -194,6 +196,7 @@ class WidgetApplicationService:
                 command.starter_prompts,
             ),
             is_enabled=command.is_enabled,
+            page_text_selection_enabled=command.page_text_selection_enabled,
         )
 
         return self._to_dto(updated)
@@ -259,6 +262,7 @@ class WidgetApplicationService:
             accent_color=widget.accent_color,
             starter_prompts=widget.starter_prompts,
             is_enabled=widget.is_enabled,
+            page_text_selection_enabled=widget.page_text_selection_enabled,
             created_at=widget.created_at,
             updated_at=widget.updated_at,
         )

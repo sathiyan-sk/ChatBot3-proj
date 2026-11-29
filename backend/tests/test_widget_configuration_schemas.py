@@ -60,15 +60,25 @@ def test_widget_appearance_options_default_and_validate():
     }
     assert CreateWidgetRequest(**create_payload).launcher_position == "right"
     assert CreateWidgetRequest(**create_payload).panel_size == "standard"
+    assert CreateWidgetRequest(**create_payload).page_text_selection_enabled is True
+    assert UpdateWidgetRequest(
+        display_name="Support",
+    ).page_text_selection_enabled is True
 
     custom_options = {
         **create_payload,
         "launcher_position": "left",
         "panel_size": "wide",
+        "page_text_selection_enabled": False,
     }
     created = CreateWidgetRequest(**custom_options)
     assert created.launcher_position == "left"
     assert created.panel_size == "wide"
+    assert created.page_text_selection_enabled is False
+    assert UpdateWidgetRequest(
+        display_name="Support",
+        page_text_selection_enabled=False,
+    ).page_text_selection_enabled is False
 
     with pytest.raises(ValidationError):
         CreateWidgetRequest(**{**create_payload, "launcher_position": "center"})
@@ -95,6 +105,7 @@ def test_public_widget_configuration_includes_layout_options():
         accent_color=None,
         starter_prompts=[],
         is_enabled=True,
+        page_text_selection_enabled=False,
         created_at=now,
         updated_at=now,
     )
@@ -108,3 +119,4 @@ def test_public_widget_configuration_includes_layout_options():
 
     assert config["launcher_position"] == "left"
     assert config["panel_size"] == "wide"
+    assert config["page_text_selection_enabled"] is False

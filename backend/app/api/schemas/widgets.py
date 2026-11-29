@@ -47,6 +47,7 @@ class CreateWidgetRequest(BaseModel):
     )
 
     is_enabled: bool = True
+    page_text_selection_enabled: bool = True
 
     @field_validator("accent_color")
     @classmethod
@@ -113,6 +114,7 @@ class UpdateWidgetRequest(BaseModel):
     )
 
     is_enabled: bool = True
+    page_text_selection_enabled: bool = True
 
     @field_validator("accent_color")
     @classmethod
@@ -142,6 +144,7 @@ class WidgetResponse(BaseModel):
     accent_color: str | None = None
     starter_prompts: list[str] | None = None
     is_enabled: bool
+    page_text_selection_enabled: bool = True
     created_at: datetime
     updated_at: datetime
 
@@ -163,6 +166,7 @@ class PublicWidgetConfigurationResponse(BaseModel):
     lead_consent_text: str
     lead_consent_text_version: str
     is_enabled: bool
+    page_text_selection_enabled: bool = True
 
 
 class WidgetSessionRequest(BaseModel):

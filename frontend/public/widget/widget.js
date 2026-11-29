@@ -42,6 +42,7 @@
   let widgetTheme = "light";
   let launcherPosition = "right";
   let panelSize = "standard";
+  let pageTextSelectionEnabled = true;
   const defaultGreetingMessage = "Hello! Ask me any questions about our policies.";
   let greetingMessage = defaultGreetingMessage;
   let placeholderText = "Type your message...";
@@ -217,6 +218,10 @@
   }
 
   function updateSelectionContext() {
+    if (!pageTextSelectionEnabled) {
+      clearSelectionContext();
+      return;
+    }
     const selection = window.getSelection();
     const selectedText = selection?.toString().trim() || "";
     if (!selection || !selectedText || !selection.rangeCount) {
@@ -526,21 +531,26 @@
       },
       true,
     );
-    document.addEventListener("selectionchange", scheduleSelectionContextUpdate);
     document.addEventListener("pointerup", (event) => {
       if (outsidePointerStart) {
         const moved = Math.abs(event.clientX - outsidePointerStart.x) > 4
           || Math.abs(event.clientY - outsidePointerStart.y) > 4;
-        const hasSelection = Boolean(window.getSelection()?.toString().trim());
+        const hasSelection = pageTextSelectionEnabled
+          && Boolean(window.getSelection()?.toString().trim());
         outsidePointerStart = null;
         if (!moved || !hasSelection) {
           clearSelectionContext();
           if (isChatboxOpen()) closeChatbox();
         }
       }
-      scheduleSelectionContextUpdate();
+      if (pageTextSelectionEnabled) scheduleSelectionContextUpdate();
     });
-    document.addEventListener("keyup", scheduleSelectionContextUpdate);
+    if (pageTextSelectionEnabled) {
+      document.addEventListener("selectionchange", scheduleSelectionContextUpdate);
+      document.addEventListener("keyup", scheduleSelectionContextUpdate);
+    } else {
+      clearSelectionContext();
+    }
 
     closeBtn.addEventListener("click", () => {
       closeChatbox();
@@ -559,7 +569,7 @@
     });
 
     form.addEventListener("submit", handleQuerySubmit);
-    scheduleSelectionContextUpdate();
+    if (pageTextSelectionEnabled) scheduleSelectionContextUpdate();
   }
 
   // Render the admin-configured starter prompt chips. Clicking a chip fills
@@ -739,6 +749,7 @@
         panelSize = ["compact", "standard", "wide"].includes(data.panel_size)
           ? data.panel_size
           : "standard";
+        pageTextSelectionEnabled = data.page_text_selection_enabled !== false;
         greetingMessage = data.welcome_message || greetingMessage;
         placeholderText = data.placeholder_text || placeholderText;
         // Launcher label wins; fall back to the application display name.

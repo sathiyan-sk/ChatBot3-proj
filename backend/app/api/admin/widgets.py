@@ -63,6 +63,7 @@ def create_widget(
             accent_color=request_payload.accent_color,
             starter_prompts=request_payload.starter_prompts,
             is_enabled=request_payload.is_enabled,
+            page_text_selection_enabled=request_payload.page_text_selection_enabled,
         )
     )
     
@@ -138,6 +139,7 @@ def update_widget(
             accent_color=request_payload.accent_color,
             starter_prompts=request_payload.starter_prompts,
             is_enabled=request_payload.is_enabled,
+            page_text_selection_enabled=request_payload.page_text_selection_enabled,
         )
     )
     
