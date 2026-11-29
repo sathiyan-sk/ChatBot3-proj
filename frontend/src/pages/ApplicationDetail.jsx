@@ -6,6 +6,7 @@ import {
   Trash2, Copy, Check, UploadCloud, FileText,
   Sparkles, Sliders, Globe, Eye, Terminal, RefreshCw,
   Plus, RotateCcw, XCircle, KeyRound, Pencil, Power, Users, Star,
+  CircleHelp, Headset,
 } from "lucide-react";
 import { toast } from "sonner";
 import ConversationsTab from "@/components/ConversationsTab";
@@ -37,6 +38,12 @@ const WIDGET_PANEL_SIZES = {
   compact: { width: 320, height: 480 },
   standard: { width: 360, height: 560 },
   wide: { width: 420, height: 640 },
+};
+const LAUNCHER_ICON_COMPONENTS = {
+  chat: MessageSquare,
+  sparkles: Sparkles,
+  help: CircleHelp,
+  headset: Headset,
 };
 
 /* ============================================================
@@ -252,6 +259,9 @@ export default function ApplicationDetail() {
   const [widgetTheme, setWidgetTheme] = useState("light");
   const [widgetPosition, setWidgetPosition] = useState("right");
   const [widgetPanelSize, setWidgetPanelSize] = useState("standard");
+  const [launcherShape, setLauncherShape] = useState("circle");
+  const [launcherIcon, setLauncherIcon] = useState("chat");
+  const [avatarUrl, setAvatarUrl] = useState("");
   const [launcherLabel, setLauncherLabel] = useState("Chat with us");
   const [placeholderText, setPlaceholderText] = useState("Type your message...");
   const [isWidgetEnabled, setIsWidgetEnabled] = useState(true);
@@ -259,6 +269,8 @@ export default function ApplicationDetail() {
 
   // Accent colour is loaded from and saved to the widgets API.
   const [widgetAccent, setWidgetAccent] = useState(DEFAULT_WIDGET_ACCENT);
+  const [userBubbleColor, setUserBubbleColor] = useState(null);
+  const [assistantBubbleColor, setAssistantBubbleColor] = useState(null);
 
   // Starter prompt chips. Persisted via the widgets API (starter_prompts).
   const [starterPrompts, setStarterPrompts] = useState(DEFAULT_STARTER_PROMPTS);
@@ -354,6 +366,17 @@ export default function ApplicationDetail() {
               ? widgetRes.data.panel_size
               : "standard"
           );
+          setLauncherShape(
+            ["circle", "rounded_square", "pill"].includes(widgetRes.data.launcher_shape)
+              ? widgetRes.data.launcher_shape
+              : "circle"
+          );
+          setLauncherIcon(
+            ["chat", "sparkles", "help", "headset"].includes(widgetRes.data.launcher_icon)
+              ? widgetRes.data.launcher_icon
+              : "chat"
+          );
+          setAvatarUrl(widgetRes.data.avatar_url || "");
           setLauncherLabel(
             widgetRes.data.launcher_label || widgetRes.data.display_name || "Chat with us"
           );
@@ -363,6 +386,8 @@ export default function ApplicationDetail() {
             widgetRes.data.page_text_selection_enabled === true
           );
           setWidgetAccent(widgetRes.data.accent_color || DEFAULT_WIDGET_ACCENT);
+          setUserBubbleColor(widgetRes.data.user_bubble_color || null);
+          setAssistantBubbleColor(widgetRes.data.assistant_bubble_color || null);
           // Backend-persisted starter prompt chips.
           setStarterPrompts(
             Array.isArray(widgetRes.data.starter_prompts)
@@ -378,11 +403,16 @@ export default function ApplicationDetail() {
           setWidgetTheme("light");
           setWidgetPosition("right");
           setWidgetPanelSize("standard");
+          setLauncherShape("circle");
+          setLauncherIcon("chat");
+          setAvatarUrl("");
           setLauncherLabel("Chat with us");
           setPlaceholderText("Type your message...");
           setIsWidgetEnabled(true);
           setPageTextSelectionEnabled(true);
           setWidgetAccent(DEFAULT_WIDGET_ACCENT);
+          setUserBubbleColor(null);
+          setAssistantBubbleColor(null);
           setStarterPrompts(DEFAULT_STARTER_PROMPTS);
         }
 
@@ -579,10 +609,15 @@ export default function ApplicationDetail() {
           theme: widgetTheme,
           launcher_position: widgetPosition,
           panel_size: widgetPanelSize,
+          launcher_shape: launcherShape,
+          launcher_icon: launcherIcon,
+          avatar_url: avatarUrl.trim() || null,
           launcher_label: launcherLabel,
           welcome_message: greetingMsg,
           placeholder_text: placeholderText,
           accent_color: widgetAccent,
+          user_bubble_color: userBubbleColor,
+          assistant_bubble_color: assistantBubbleColor,
           starter_prompts: starterPrompts,
           is_enabled: isWidgetEnabled,
           page_text_selection_enabled: pageTextSelectionEnabled,
@@ -596,10 +631,15 @@ export default function ApplicationDetail() {
             theme: widgetTheme,
             launcher_position: widgetPosition,
             panel_size: widgetPanelSize,
+            launcher_shape: launcherShape,
+            launcher_icon: launcherIcon,
+            avatar_url: avatarUrl.trim() || null,
             launcher_label: launcherLabel,
             welcome_message: greetingMsg,
             placeholder_text: placeholderText,
             accent_color: widgetAccent,
+            user_bubble_color: userBubbleColor,
+            assistant_bubble_color: assistantBubbleColor,
             starter_prompts: starterPrompts,
             is_enabled: isWidgetEnabled,
             page_text_selection_enabled: pageTextSelectionEnabled,
@@ -612,10 +652,15 @@ export default function ApplicationDetail() {
               theme: widgetTheme,
               launcher_position: widgetPosition,
               panel_size: widgetPanelSize,
+              launcher_shape: launcherShape,
+              launcher_icon: launcherIcon,
+              avatar_url: avatarUrl.trim() || null,
               launcher_label: launcherLabel,
               welcome_message: greetingMsg,
               placeholder_text: placeholderText,
               accent_color: widgetAccent,
+              user_bubble_color: userBubbleColor,
+              assistant_bubble_color: assistantBubbleColor,
               starter_prompts: starterPrompts,
               is_enabled: isWidgetEnabled,
               page_text_selection_enabled: pageTextSelectionEnabled,
@@ -1043,6 +1088,28 @@ export default function ApplicationDetail() {
     WIDGET_PANEL_SIZES[widgetPanelSize] || WIDGET_PANEL_SIZES.standard;
   const previewColor = widgetTheme === "dark" ? pv.headerBg : accentColor;
   const previewHeaderTextColor = widgetTheme === "dark" ? pv.headerText : accentContrast;
+  const LauncherPreviewIcon = LAUNCHER_ICON_COMPONENTS[launcherIcon] || MessageSquare;
+  const previewAvatarUrl = /^https:\/\/[^/@]+/i.test(avatarUrl.trim())
+    ? avatarUrl.trim()
+    : "";
+  const previewAssistantBubbleColor = assistantBubbleColor || pv.botBubbleBg;
+  const previewAssistantBubbleText = assistantBubbleColor
+    ? readableTextOn(assistantBubbleColor)
+    : pv.bodyText;
+  const previewUserBubbleColor =
+    userBubbleColor ||
+    (widgetTheme === "dark"
+      ? "linear-gradient(135deg, #2563EB, #1E40AF)"
+      : "linear-gradient(135deg, #2563EB, #1D4ED8)");
+  const previewUserBubbleText = userBubbleColor
+    ? readableTextOn(userBubbleColor)
+    : "#FFFFFF";
+  const userBubbleContrast = userBubbleColor
+    ? contrastRatio(previewUserBubbleText, userBubbleColor)
+    : null;
+  const assistantBubbleContrast = assistantBubbleColor
+    ? contrastRatio(previewAssistantBubbleText, assistantBubbleColor)
+    : null;
 
   const embedSnippetHtml = widgetCfg
     ? `<!-- OceanRAG Embeddable Widget Snippet -->
@@ -1055,7 +1122,7 @@ export default function ApplicationDetail() {
     backendUrl: "${BACKEND_URL}"
   };
 </script>
-<script src="${FRONTEND_URL}/widget/widget.js?v=7" async></script>`
+<script src="${FRONTEND_URL}/widget/widget.js?v=8" async></script>`
     : "";
 
   const copyToClipboard = (text, type) => {
@@ -1894,6 +1961,51 @@ export default function ApplicationDetail() {
                     </Field>
                   </div>
 
+                  <div className="pt-4 border-t border-white/[0.06] space-y-3">
+                    <span className="text-card-title text-white text-[14px]">
+                      Branding & Launcher
+                    </span>
+                    <Field
+                      label="Logo / Avatar Image URL"
+                      htmlFor="widget-avatar-url"
+                      hint="Optional public HTTPS image. It appears in the chat header and launcher."
+                    >
+                      <Input
+                        id="widget-avatar-url"
+                        type="url"
+                        value={avatarUrl}
+                        maxLength={2048}
+                        placeholder="https://example.com/logo.png"
+                        onChange={(event) => setAvatarUrl(event.target.value)}
+                      />
+                    </Field>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <Field label="Launcher Shape" htmlFor="widget-launcher-shape">
+                        <Select
+                          id="widget-launcher-shape"
+                          value={launcherShape}
+                          onChange={(event) => setLauncherShape(event.target.value)}
+                        >
+                          <option value="circle">Circle</option>
+                          <option value="rounded_square">Rounded square</option>
+                          <option value="pill">Pill</option>
+                        </Select>
+                      </Field>
+                      <Field label="Launcher Icon" htmlFor="widget-launcher-icon">
+                        <Select
+                          id="widget-launcher-icon"
+                          value={launcherIcon}
+                          onChange={(event) => setLauncherIcon(event.target.value)}
+                        >
+                          <option value="chat">Chat</option>
+                          <option value="sparkles">Sparkles</option>
+                          <option value="help">Help</option>
+                          <option value="headset">Support headset</option>
+                        </Select>
+                      </Field>
+                    </div>
+                  </div>
+
                   {/* Accent colour - presets + custom picker */}
                   <div className="pt-4 border-t border-white/[0.06]">
                     <div className="flex items-center justify-between gap-3 mb-2.5">
@@ -1920,6 +2032,80 @@ export default function ApplicationDetail() {
                         with at least 4.5:1 contrast for readable text.
                       </p>
                     )}
+                  </div>
+
+                  <div className="pt-4 border-t border-white/[0.06] space-y-4">
+                    <div>
+                      <span className="text-card-title text-white text-[14px]">
+                        Message Bubble Colours
+                      </span>
+                      <p className="text-[10px] text-slate-500 mt-1">
+                        Customize visitor and assistant bubbles separately. Text color adjusts
+                        automatically for contrast.
+                      </p>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div className="space-y-3">
+                        <CheckboxRow
+                          id="widget-user-bubble-custom"
+                          checked={Boolean(userBubbleColor)}
+                          onChange={(event) =>
+                            setUserBubbleColor(
+                              event.target.checked ? "#2563EB" : null
+                            )
+                          }
+                          label="Customize visitor bubble"
+                        />
+                        {userBubbleColor ? (
+                          <ColorPicker
+                            value={userBubbleColor}
+                            onChange={setUserBubbleColor}
+                            defaultValue="#2563EB"
+                          />
+                        ) : (
+                          <p className="text-[10px] text-slate-500">
+                            Using the theme’s default visitor bubble.
+                          </p>
+                        )}
+                        {userBubbleContrast !== null && userBubbleContrast < 4.5 && (
+                          <p className="text-[10px] text-amber-300" role="status">
+                            Visitor bubble text contrast is below 4.5:1.
+                          </p>
+                        )}
+                      </div>
+                      <div className="space-y-3">
+                        <CheckboxRow
+                          id="widget-assistant-bubble-custom"
+                          checked={Boolean(assistantBubbleColor)}
+                          onChange={(event) =>
+                            setAssistantBubbleColor(
+                              event.target.checked
+                                ? widgetTheme === "dark"
+                                  ? "#273449"
+                                  : "#F1F5F9"
+                                : null
+                            )
+                          }
+                          label="Customize assistant bubble"
+                        />
+                        {assistantBubbleColor ? (
+                          <ColorPicker
+                            value={assistantBubbleColor}
+                            onChange={setAssistantBubbleColor}
+                            defaultValue={widgetTheme === "dark" ? "#273449" : "#F1F5F9"}
+                          />
+                        ) : (
+                          <p className="text-[10px] text-slate-500">
+                            Using the theme’s default assistant bubble.
+                          </p>
+                        )}
+                        {assistantBubbleContrast !== null && assistantBubbleContrast < 4.5 && (
+                          <p className="text-[10px] text-amber-300" role="status">
+                            Assistant bubble text contrast is below 4.5:1.
+                          </p>
+                        )}
+                      </div>
+                    </div>
                   </div>
 
                   {/* Starter prompts & FAQs */}
@@ -2075,6 +2261,17 @@ export default function ApplicationDetail() {
                   style={{ backgroundColor: previewColor, color: previewHeaderTextColor }}
                 >
                   <span className="tracking-tight truncate">
+                    {previewAvatarUrl && (
+                      <img
+                        src={previewAvatarUrl}
+                        alt=""
+                        referrerPolicy="no-referrer"
+                        onError={(event) => {
+                          event.currentTarget.hidden = true;
+                        }}
+                        className="inline-block h-7 w-7 rounded-full object-cover align-middle mr-2 border border-white/25"
+                      />
+                    )}
                     {launcherLabel || app?.name || "Chat Assistant"}
                   </span>
                   <div className="flex items-center gap-2">
@@ -2090,12 +2287,24 @@ export default function ApplicationDetail() {
                     <div
                       className="rounded-card px-3 py-2 text-[10px] leading-relaxed max-w-[80%] border"
                       style={{
-                        backgroundColor: pv.botBubbleBg,
+                        backgroundColor: previewAssistantBubbleColor,
                         borderColor: pv.botBubbleBorder,
-                        color: pv.bodyText,
+                        color: previewAssistantBubbleText,
                       }}
                     >
                       {greetingMsg || DEFAULT_WIDGET_GREETING}
+                    </div>
+                  </div>
+
+                  <div className="flex justify-end">
+                    <div
+                      className="rounded-card px-3 py-2 text-[10px] leading-relaxed max-w-[80%]"
+                      style={{
+                        background: previewUserBubbleColor,
+                        color: previewUserBubbleText,
+                      }}
+                    >
+                      I&apos;d like help with my account.
                     </div>
                   </div>
 
@@ -2153,11 +2362,33 @@ export default function ApplicationDetail() {
               >
                 <span className="text-[10px] text-slate-500">Launcher preview</span>
                 <div
-                  className="h-11 w-11 rounded-full flex items-center justify-center text-lg shadow-xl border border-white/[0.10] flex-shrink-0"
-                  style={{ backgroundColor: accentColor, color: accentContrast }}
+                  className="h-11 flex items-center justify-center text-lg shadow-xl border border-white/[0.10] flex-shrink-0 overflow-hidden"
+                  style={{
+                    width: launcherShape === "pill" ? "72px" : "44px",
+                    borderRadius:
+                      launcherShape === "circle"
+                        ? "9999px"
+                        : launcherShape === "pill"
+                          ? "9999px"
+                          : "17px",
+                    backgroundColor: accentColor,
+                    color: accentContrast,
+                  }}
                   title={launcherLabel}
                 >
-                  💬
+                  {previewAvatarUrl ? (
+                    <img
+                      src={previewAvatarUrl}
+                      alt=""
+                      referrerPolicy="no-referrer"
+                      onError={(event) => {
+                        event.currentTarget.hidden = true;
+                      }}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <LauncherPreviewIcon className="h-5 w-5" aria-hidden="true" />
+                  )}
                 </div>
               </div>
             </Card>

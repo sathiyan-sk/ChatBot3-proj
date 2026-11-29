@@ -93,6 +93,55 @@ def test_widget_appearance_options_default_and_validate():
         )
 
 
+def test_widget_branding_launcher_and_bubble_options_validate():
+    base_payload = {
+        "application_id": uuid4(),
+        "display_name": "Support",
+    }
+
+    defaults = CreateWidgetRequest(**base_payload)
+    assert defaults.launcher_shape == "circle"
+    assert defaults.launcher_icon == "chat"
+    assert defaults.avatar_url is None
+    assert defaults.user_bubble_color is None
+    assert defaults.assistant_bubble_color is None
+
+    options = {
+        "launcher_shape": "rounded_square",
+        "launcher_icon": "headset",
+        "avatar_url": "https://cdn.example.com/support.png",
+        "user_bubble_color": "#abc",
+        "assistant_bubble_color": "#123456",
+    }
+    created = CreateWidgetRequest(**{**base_payload, **options})
+    assert created.launcher_shape == "rounded_square"
+    assert created.launcher_icon == "headset"
+    assert created.avatar_url == options["avatar_url"]
+    assert created.user_bubble_color == "#AABBCC"
+    assert created.assistant_bubble_color == "#123456"
+
+    updated = UpdateWidgetRequest(display_name="Support", **options)
+    assert updated.launcher_shape == "rounded_square"
+    assert updated.launcher_icon == "headset"
+    assert updated.user_bubble_color == "#AABBCC"
+
+    invalid_options = (
+        {"launcher_shape": "triangle"},
+        {"launcher_icon": "external-url"},
+        {"avatar_url": "http://cdn.example.com/support.png"},
+        {"avatar_url": "https://user:password@cdn.example.com/support.png"},
+        {"avatar_url": "https://cdn.example.com:70000/support.png"},
+        {"avatar_url": "https://cdn example.com/support.png"},
+        {"user_bubble_color": "red"},
+        {"assistant_bubble_color": "#12"},
+    )
+    for invalid in invalid_options:
+        with pytest.raises(ValidationError):
+            CreateWidgetRequest(**{**base_payload, **invalid})
+        with pytest.raises(ValidationError):
+            UpdateWidgetRequest(display_name="Support", **invalid)
+
+
 def test_public_widget_configuration_includes_layout_options():
     now = datetime.now(timezone.utc)
     widget = Widget(
@@ -112,6 +161,11 @@ def test_public_widget_configuration_includes_layout_options():
         page_text_selection_enabled=False,
         created_at=now,
         updated_at=now,
+        launcher_shape="pill",
+        launcher_icon="sparkles",
+        avatar_url="https://cdn.example.com/support.png",
+        user_bubble_color="#123456",
+        assistant_bubble_color="#ABCDEF",
     )
     service = WidgetApplicationService(
         widget_repository=SimpleNamespace(
@@ -124,12 +178,22 @@ def test_public_widget_configuration_includes_layout_options():
     assert config["launcher_position"] == "left"
     assert config["panel_size"] == "wide"
     assert config["page_text_selection_enabled"] is False
+    assert config["launcher_shape"] == "pill"
+    assert config["launcher_icon"] == "sparkles"
+    assert config["avatar_url"] == "https://cdn.example.com/support.png"
+    assert config["user_bubble_color"] == "#123456"
+    assert config["assistant_bubble_color"] == "#ABCDEF"
     public_response = PublicWidgetConfigurationResponse(
         **config,
         lead_consent_text="Consent text",
         lead_consent_text_version="1",
     )
     assert public_response.page_text_selection_enabled is False
+    assert public_response.launcher_shape == "pill"
+    assert public_response.launcher_icon == "sparkles"
+    assert public_response.avatar_url == "https://cdn.example.com/support.png"
+    assert public_response.user_bubble_color == "#123456"
+    assert public_response.assistant_bubble_color == "#ABCDEF"
 
     with pytest.raises(ValidationError):
         PublicWidgetConfigurationResponse(

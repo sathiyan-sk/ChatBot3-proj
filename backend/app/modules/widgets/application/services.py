@@ -73,6 +73,13 @@ class WidgetApplicationService:
             ),
             is_enabled=command.is_enabled,
             page_text_selection_enabled=command.page_text_selection_enabled,
+            launcher_shape=command.launcher_shape,
+            launcher_icon=command.launcher_icon,
+            avatar_url=self._clean_optional(command.avatar_url),
+            user_bubble_color=self._clean_optional(command.user_bubble_color),
+            assistant_bubble_color=self._clean_optional(
+                command.assistant_bubble_color
+            ),
         )
 
         return self._to_dto(created)
@@ -119,6 +126,11 @@ class WidgetApplicationService:
             ),
             "is_enabled": widget.is_enabled,
             "page_text_selection_enabled": widget.page_text_selection_enabled,
+            "launcher_shape": widget.launcher_shape,
+            "launcher_icon": widget.launcher_icon,
+            "avatar_url": widget.avatar_url,
+            "user_bubble_color": widget.user_bubble_color,
+            "assistant_bubble_color": widget.assistant_bubble_color,
         }
 
     def get_by_application_id(
@@ -197,6 +209,13 @@ class WidgetApplicationService:
             ),
             is_enabled=command.is_enabled,
             page_text_selection_enabled=command.page_text_selection_enabled,
+            launcher_shape=command.launcher_shape,
+            launcher_icon=command.launcher_icon,
+            avatar_url=self._clean_optional(command.avatar_url),
+            user_bubble_color=self._clean_optional(command.user_bubble_color),
+            assistant_bubble_color=self._clean_optional(
+                command.assistant_bubble_color
+            ),
         )
 
         return self._to_dto(updated)
@@ -265,4 +284,9 @@ class WidgetApplicationService:
             page_text_selection_enabled=widget.page_text_selection_enabled,
             created_at=widget.created_at,
             updated_at=widget.updated_at,
+            launcher_shape=widget.launcher_shape,
+            launcher_icon=widget.launcher_icon,
+            avatar_url=widget.avatar_url,
+            user_bubble_color=widget.user_bubble_color,
+            assistant_bubble_color=widget.assistant_bubble_color,
         )

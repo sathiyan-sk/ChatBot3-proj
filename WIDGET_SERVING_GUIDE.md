@@ -32,9 +32,15 @@ const embedSnippet = `
     backendUrl: "${BACKEND_URL}"  // ← Only backend URL in config
   };
 </script>
-<script src="${FRONTEND_URL}/widget/widget.js" async></script>  // ← Load from FRONTEND
+<script src="${FRONTEND_URL}/widget/widget.js?v=8" async></script>  // ← Load from FRONTEND
 `;
 ```
+
+Application-level appearance settings are loaded from the backend configuration endpoint.
+They include an optional HTTPS logo/avatar image URL, launcher shape and built-in icon,
+and independent visitor/assistant bubble colors. The widget uses theme defaults unless
+custom bubble colors are selected, and automatically chooses contrasting bubble text.
+The widget stylesheet is versioned by the script so regenerated snippets refresh both assets.
 
 ### 2. Client Website Integration
 
@@ -49,7 +55,7 @@ Client websites embed the snippet in their HTML:
     backendUrl: "https://api.oceanrag.com"  // Backend API domain
   };
 </script>
-<script src="https://app.oceanrag.com/widget/widget.js" async></script>  <!-- Frontend domain -->
+<script src="https://app.oceanrag.com/widget/widget.js?v=8" async></script>  <!-- Frontend domain -->
 ```
 
 ### 3. Widget Script Execution
@@ -63,7 +69,7 @@ const WIDGET_PUBLIC_KEY = config.widgetKey;
 
 // Determine widget CSS location (relative to where this script was loaded)
 const link = document.createElement("link");
-link.href = new URL("widget.css", document.currentScript?.src).href;
+link.href = new URL("widget.css?v=8", document.currentScript?.src).href;
 document.head.appendChild(link);
 
 // Make API calls to BACKEND only

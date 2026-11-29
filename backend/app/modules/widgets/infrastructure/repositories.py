@@ -45,6 +45,11 @@ class SqlAlchemyWidgetRepository(
         starter_prompts: list[str] | None,
         is_enabled: bool,
         page_text_selection_enabled: bool,
+        launcher_shape: str,
+        launcher_icon: str,
+        avatar_url: str | None,
+        user_bubble_color: str | None,
+        assistant_bubble_color: str | None,
     ) -> Widget:
         model = WidgetModel(
             application_id=str(
@@ -62,6 +67,11 @@ class SqlAlchemyWidgetRepository(
             starter_prompts=starter_prompts,
             is_enabled=is_enabled,
             page_text_selection_enabled=page_text_selection_enabled,
+            launcher_shape=launcher_shape,
+            launcher_icon=launcher_icon,
+            avatar_url=avatar_url,
+            user_bubble_color=user_bubble_color,
+            assistant_bubble_color=assistant_bubble_color,
         )
 
         self._session.add(model)
@@ -143,6 +153,11 @@ class SqlAlchemyWidgetRepository(
         starter_prompts: list[str] | None,
         is_enabled: bool,
         page_text_selection_enabled: bool,
+        launcher_shape: str,
+        launcher_icon: str,
+        avatar_url: str | None,
+        user_bubble_color: str | None,
+        assistant_bubble_color: str | None,
     ) -> Widget:
         statement = select(WidgetModel).where(
             WidgetModel.id == str(widget_id),
@@ -168,6 +183,11 @@ class SqlAlchemyWidgetRepository(
         model.starter_prompts = starter_prompts
         model.is_enabled = is_enabled
         model.page_text_selection_enabled = page_text_selection_enabled
+        model.launcher_shape = launcher_shape
+        model.launcher_icon = launcher_icon
+        model.avatar_url = avatar_url
+        model.user_bubble_color = user_bubble_color
+        model.assistant_bubble_color = assistant_bubble_color
 
         self._session.flush()
         self._session.refresh(model)

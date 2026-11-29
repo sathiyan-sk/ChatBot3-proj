@@ -20,6 +20,8 @@
   --oceanrag-muted-text: #64748b;
   --oceanrag-bot-bubble-bg: #f1f5f9;
   --oceanrag-bot-bubble-border: rgba(15, 23, 42, 0.06);
+  --oceanrag-bot-bubble-text: var(--oceanrag-body-text);
+  --oceanrag-bot-bubble-strong: var(--oceanrag-accent);
   --oceanrag-user-bubble-bg: linear-gradient(135deg, #2563EB, #1D4ED8);
   --oceanrag-user-bubble-text: #ffffff;
   --oceanrag-input-bg: #f8fafc;
@@ -40,6 +42,8 @@
   --oceanrag-muted-text: #94a3b8;
   --oceanrag-bot-bubble-bg: rgba(255, 255, 255, 0.04);
   --oceanrag-bot-bubble-border: rgba(255, 255, 255, 0.08);
+  --oceanrag-bot-bubble-text: var(--oceanrag-body-text);
+  --oceanrag-bot-bubble-strong: var(--oceanrag-accent);
   --oceanrag-user-bubble-bg: linear-gradient(135deg, #2563EB, #1E40AF);
   --oceanrag-user-bubble-text: #ffffff;
   --oceanrag-input-bg: rgba(4, 9, 20, 0.6);
@@ -48,7 +52,7 @@
   --oceanrag-time-text: #64748b;
 }
 
-/* ---------- Floating circular launcher ---------- */
+/* ---------- Floating launcher ---------- */
 .oceanrag-launcher {
   position: fixed;
   bottom: 24px;
@@ -79,6 +83,44 @@
 }
 .oceanrag-launcher:active {
   transform: scale(0.95);
+}
+#oceanrag-widget-root[data-launcher-shape="rounded_square"] .oceanrag-launcher {
+  border-radius: 17px;
+}
+#oceanrag-widget-root[data-launcher-shape="pill"] .oceanrag-launcher {
+  width: 72px;
+  border-radius: 9999px;
+}
+
+.oceanrag-launcher-avatar,
+.oceanrag-brand-avatar {
+  display: block;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.oceanrag-launcher-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.oceanrag-brand-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.oceanrag-brand-avatar[hidden],
+.oceanrag-launcher-avatar[hidden] {
+  display: none;
+}
+#oceanrag-widget-root[data-avatar-enabled="true"] .oceanrag-launcher .oceanrag-icon-chat {
+  display: none;
+}
+#oceanrag-widget-root[data-avatar-enabled="true"] .oceanrag-launcher-avatar {
+  display: block;
+}
+#oceanrag-widget-root[data-avatar-enabled="true"] .oceanrag-launcher.oceanrag-launcher-open .oceanrag-launcher-avatar {
+  display: none;
 }
 
 /* Icon morph: chat icon by default, close icon when open */
@@ -195,6 +237,9 @@
   flex: 1;
   min-width: 0;
 }
+#oceanrag-widget-root[data-avatar-enabled="true"] .oceanrag-pulse-dot {
+  display: none;
+}
 .oceanrag-title {
   font-family: 'Outfit', 'Manrope', sans-serif;
   font-size: 14px;
@@ -297,15 +342,15 @@
 .oceanrag-msg-bot .oceanrag-bubble {
   background-color: var(--oceanrag-bot-bubble-bg);
   border: 1px solid var(--oceanrag-bot-bubble-border);
-  color: var(--oceanrag-body-text);
+  color: var(--oceanrag-bot-bubble-text);
   border-top-left-radius: 4px;
 }
 .oceanrag-msg-user .oceanrag-bubble strong {
-  color: #ffffff;
+  color: var(--oceanrag-user-bubble-text);
   font-weight: 700;
 }
 .oceanrag-msg-bot .oceanrag-bubble strong {
-  color: var(--oceanrag-accent);
+  color: var(--oceanrag-bot-bubble-strong);
   font-weight: 700;
 }
 

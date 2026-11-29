@@ -24,6 +24,11 @@ class WidgetRepositoryInterface(ABC):
         starter_prompts: list[str] | None,
         is_enabled: bool,
         page_text_selection_enabled: bool,
+        launcher_shape: str,
+        launcher_icon: str,
+        avatar_url: str | None,
+        user_bubble_color: str | None,
+        assistant_bubble_color: str | None,
     ) -> Widget:
         raise NotImplementedError
 
@@ -64,6 +69,11 @@ class WidgetRepositoryInterface(ABC):
         starter_prompts: list[str] | None,
         is_enabled: bool,
         page_text_selection_enabled: bool,
+        launcher_shape: str,
+        launcher_icon: str,
+        avatar_url: str | None,
+        user_bubble_color: str | None,
+        assistant_bubble_color: str | None,
     ) -> Widget:
         raise NotImplementedError
 

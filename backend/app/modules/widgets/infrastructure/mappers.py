@@ -24,6 +24,11 @@ def map_widget_model_to_entity(
         starter_prompts=model.starter_prompts,
         is_enabled=model.is_enabled,
         page_text_selection_enabled=model.page_text_selection_enabled,
+        launcher_shape=model.launcher_shape,
+        launcher_icon=model.launcher_icon,
+        avatar_url=model.avatar_url,
+        user_bubble_color=model.user_bubble_color,
+        assistant_bubble_color=model.assistant_bubble_color,
         created_at=model.created_at,
         updated_at=model.updated_at,
     )

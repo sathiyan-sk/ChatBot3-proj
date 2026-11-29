@@ -25,6 +25,7 @@
 
   const API_URL = config.backendUrl || window.location.origin;
   const WIDGET_PUBLIC_KEY = config.widgetKey || config.apiKey || "";
+  const WIDGET_ASSET_VERSION = "8";
 
   if (!WIDGET_PUBLIC_KEY) {
     console.error("OceanRAG Widget: Missing widgetKey in configuration");
@@ -35,19 +36,27 @@
   // (the frontend host), NOT the backend - the backend only serves API endpoints.
   const link = document.createElement("link");
   link.rel = "stylesheet";
-  link.href = new URL("widget.css", document.currentScript?.src || window.location.href).href;
+  link.href = new URL(
+    `widget.css?v=${WIDGET_ASSET_VERSION}`,
+    document.currentScript?.src || window.location.href,
+  ).href;
   document.head.appendChild(link);
 
   // Widget state
   let widgetTheme = "light";
   let launcherPosition = "right";
   let panelSize = "standard";
+  let launcherShape = "circle";
+  let launcherIcon = "chat";
+  let avatarUrl = null;
   let pageTextSelectionEnabled = true;
   const defaultGreetingMessage = "Hello! Ask me any questions about our policies.";
   let greetingMessage = defaultGreetingMessage;
   let placeholderText = "Type your message...";
   let headerTitle = "Chat Assistant";
   let accentColor = null;
+  let userBubbleColor = null;
+  let assistantBubbleColor = null;
   let starterPrompts = [];
   let leadConsentText = "";
   let leadConsentTextVersion = "";
@@ -96,19 +105,48 @@
     return darkContrast >= lightContrast ? "#040914" : "#FFFFFF";
   }
 
-  // Apply the admin's custom accent colour by overriding the theme CSS
-  // variables on the widget root. Falls back to the theme defaults when unset.
-  function applyAccentColor() {
+  function safeAvatarUrl(value) {
+    if (typeof value !== "string" || !value.trim()) return null;
+    try {
+      const url = new URL(value.trim());
+      if (
+        url.protocol !== "https:"
+        || !url.hostname
+        || url.username
+        || url.password
+      ) {
+        return null;
+      }
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
+
+  // Apply configured colors; unset bubble colors retain the active theme defaults.
+  function applyWidgetColors() {
     const root = document.getElementById("oceanrag-widget-root");
-    if (!root || !accentColor) return;
-    const contrast = readableTextOn(accentColor);
-    root.style.setProperty("--oceanrag-accent", accentColor);
-    root.style.setProperty("--oceanrag-accent-contrast", contrast);
-    // In light theme the header uses the accent as its background; mirror the
-    // admin preview. Dark theme keeps its dark header for contrast.
-    if (widgetTheme !== "dark") {
-      root.style.setProperty("--oceanrag-header-bg", accentColor);
-      root.style.setProperty("--oceanrag-header-text", contrast);
+    if (!root) return;
+    if (accentColor) {
+      const contrast = readableTextOn(accentColor);
+      root.style.setProperty("--oceanrag-accent", accentColor);
+      root.style.setProperty("--oceanrag-accent-contrast", contrast);
+      // In light theme the header uses the accent as its background; mirror the
+      // admin preview. Dark theme keeps its dark header for contrast.
+      if (widgetTheme !== "dark") {
+        root.style.setProperty("--oceanrag-header-bg", accentColor);
+        root.style.setProperty("--oceanrag-header-text", contrast);
+      }
+    }
+    if (userBubbleColor) {
+      root.style.setProperty("--oceanrag-user-bubble-bg", userBubbleColor);
+      root.style.setProperty("--oceanrag-user-bubble-text", readableTextOn(userBubbleColor));
+    }
+    if (assistantBubbleColor) {
+      const textColor = readableTextOn(assistantBubbleColor);
+      root.style.setProperty("--oceanrag-bot-bubble-bg", assistantBubbleColor);
+      root.style.setProperty("--oceanrag-bot-bubble-text", textColor);
+      root.style.setProperty("--oceanrag-bot-bubble-strong", textColor);
     }
   }
 
@@ -439,12 +477,15 @@
     container.setAttribute("data-oceanrag-theme", widgetTheme);
     container.setAttribute("data-launcher-position", launcherPosition);
     container.setAttribute("data-panel-size", panelSize);
+    container.setAttribute("data-launcher-shape", launcherShape);
+    if (avatarUrl) container.setAttribute("data-avatar-enabled", "true");
     document.body.appendChild(container);
 
     container.innerHTML = `
-      <!-- Floating Circular Launcher -->
+      <!-- Floating Launcher -->
       <button id="oceanrag-launcher" class="oceanrag-launcher" title="Open chat" aria-label="Open chat" aria-haspopup="dialog" aria-expanded="false" data-testid="widget-launcher-btn">
         <svg class="oceanrag-icon-chat" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+        <img id="oceanrag-launcher-avatar" class="oceanrag-launcher-avatar" alt="" hidden />
         <svg class="oceanrag-icon-close" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
         <span id="oceanrag-unread-badge" class="oceanrag-unread-badge oceanrag-hidden" aria-hidden="true"></span>
       </button>
@@ -453,6 +494,7 @@
       <div id="oceanrag-chatbox" class="oceanrag-chatbox oceanrag-hidden" role="dialog" aria-label="Chat window" data-testid="widget-chatbox">
         <div id="oceanrag-header" class="oceanrag-header">
           <div class="oceanrag-header-brand">
+            <img id="oceanrag-brand-avatar" class="oceanrag-brand-avatar" alt="" hidden />
             <span class="oceanrag-pulse-dot" aria-hidden="true"></span>
             <span id="oceanrag-title" class="oceanrag-title">Chat Assistant</span>
           </div>
@@ -487,6 +529,33 @@
     `;
 
     launcher = document.getElementById("oceanrag-launcher");
+    const launcherChatIcon = launcher.querySelector(".oceanrag-icon-chat");
+    const launcherAvatar = document.getElementById("oceanrag-launcher-avatar");
+    const brandAvatar = document.getElementById("oceanrag-brand-avatar");
+    let avatarFailed = false;
+    const launcherIconContents = {
+      chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>',
+      sparkles: '<path d="m12 3 1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3L12 3Z"></path><path d="M19 3v4"></path><path d="M21 5h-4"></path>',
+      help: '<circle cx="12" cy="12" r="10"></circle><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path><path d="M12 17h.01"></path>',
+      headset: '<path d="M3 14v-3a9 9 0 0 1 18 0v3"></path><path d="M21 16a2 2 0 0 1-2 2h-1v-5h1a2 2 0 0 1 2 2z"></path><path d="M3 16a2 2 0 0 0 2 2h1v-5H5a2 2 0 0 0-2 2z"></path><path d="M18 18a6 6 0 0 1-6 3"></path>',
+    };
+    launcherChatIcon.innerHTML = launcherIconContents[launcherIcon] || launcherIconContents.chat;
+    if (avatarUrl) {
+      const hideAvatar = () => {
+        if (avatarFailed) return;
+        avatarFailed = true;
+        console.warn("OceanRAG Widget: Configured avatar could not be loaded; using the launcher icon.");
+        brandAvatar.hidden = true;
+        launcherAvatar.hidden = true;
+        container.removeAttribute("data-avatar-enabled");
+      };
+      [brandAvatar, launcherAvatar].forEach((image) => {
+        image.referrerPolicy = "no-referrer";
+        image.addEventListener("error", hideAvatar, { once: true });
+        image.hidden = false;
+        image.src = avatarUrl;
+      });
+    }
     chatbox = document.getElementById("oceanrag-chatbox");
     closeBtn = document.getElementById("oceanrag-close-btn");
     contactBtn = document.getElementById("oceanrag-contact-btn");
@@ -748,12 +817,24 @@
         panelSize = ["compact", "standard", "wide"].includes(data.panel_size)
           ? data.panel_size
           : "standard";
+        launcherShape = ["circle", "rounded_square", "pill"].includes(data.launcher_shape)
+          ? data.launcher_shape
+          : "circle";
+        launcherIcon = ["chat", "sparkles", "help", "headset"].includes(data.launcher_icon)
+          ? data.launcher_icon
+          : "chat";
+        avatarUrl = safeAvatarUrl(data.avatar_url);
+        if (data.avatar_url && !avatarUrl) {
+          console.warn("OceanRAG Widget: Ignoring an avatar URL that is not a valid HTTPS URL.");
+        }
         pageTextSelectionEnabled = data.page_text_selection_enabled === true;
         greetingMessage = data.welcome_message || greetingMessage;
         placeholderText = data.placeholder_text || placeholderText;
         // Launcher label wins; fall back to the application display name.
         headerTitle = data.launcher_label || data.display_name || headerTitle;
         accentColor = data.accent_color || null;
+        userBubbleColor = data.user_bubble_color || null;
+        assistantBubbleColor = data.assistant_bubble_color || null;
         starterPrompts = Array.isArray(data.starter_prompts) ? data.starter_prompts : [];
         leadConsentText = data.lead_consent_text || "";
         leadConsentTextVersion = data.lead_consent_text_version || "";
@@ -767,7 +848,7 @@
     }
 
     renderWidget();
-    applyAccentColor();
+    applyWidgetColors();
 
     titleEl.textContent = headerTitle;
     launcher.title = `Open ${headerTitle}`;

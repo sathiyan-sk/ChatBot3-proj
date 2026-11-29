@@ -41,6 +41,14 @@ class WidgetModel(
             "panel_size IN ('compact', 'standard', 'wide')",
             name="panel_size",
         ),
+        CheckConstraint(
+            "launcher_shape IN ('circle', 'rounded_square', 'pill')",
+            name="launcher_shape",
+        ),
+        CheckConstraint(
+            "launcher_icon IN ('chat', 'sparkles', 'help', 'headset')",
+            name="launcher_icon",
+        ),
         Index(
             "ix_widgets_application_id",
             "application_id",
@@ -96,6 +104,25 @@ class WidgetModel(
         server_default="standard",
     )
 
+    launcher_shape: Mapped[str] = mapped_column(
+        String(20),
+        nullable=False,
+        default="circle",
+        server_default="circle",
+    )
+
+    launcher_icon: Mapped[str] = mapped_column(
+        String(16),
+        nullable=False,
+        default="chat",
+        server_default="chat",
+    )
+
+    avatar_url: Mapped[str | None] = mapped_column(
+        String(2048),
+        nullable=True,
+    )
+
     launcher_label: Mapped[str | None] = (
         mapped_column(
             String(100),
@@ -124,6 +151,16 @@ class WidgetModel(
             String(20),
             nullable=True,
         )
+    )
+
+    user_bubble_color: Mapped[str | None] = mapped_column(
+        String(7),
+        nullable=True,
+    )
+
+    assistant_bubble_color: Mapped[str | None] = mapped_column(
+        String(7),
+        nullable=True,
     )
 
     # Ordered list of starter prompt chips shown above the input so visitors

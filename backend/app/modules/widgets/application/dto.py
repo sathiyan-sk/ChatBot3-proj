@@ -23,3 +23,8 @@ class WidgetDto:
     page_text_selection_enabled: bool
     created_at: datetime
     updated_at: datetime
+    launcher_shape: str = "circle"
+    launcher_icon: str = "chat"
+    avatar_url: str | None = None
+    user_bubble_color: str | None = None
+    assistant_bubble_color: str | None = None

@@ -18,6 +18,11 @@ class CreateWidgetCommand:
     starter_prompts: list[str] | None
     is_enabled: bool
     page_text_selection_enabled: bool
+    launcher_shape: str = "circle"
+    launcher_icon: str = "chat"
+    avatar_url: str | None = None
+    user_bubble_color: str | None = None
+    assistant_bubble_color: str | None = None
 
 
 @dataclass(slots=True, frozen=True)
@@ -34,3 +39,8 @@ class UpdateWidgetCommand:
     starter_prompts: list[str] | None
     is_enabled: bool
     page_text_selection_enabled: bool
+    launcher_shape: str = "circle"
+    launcher_icon: str = "chat"
+    avatar_url: str | None = None
+    user_bubble_color: str | None = None
+    assistant_bubble_color: str | None = None
