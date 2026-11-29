@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { GripVertical, Plus, Trash2 } from "lucide-react";
 
+const MAX_STARTER_PROMPTS = 20;
+
 /* ============================================================
    STARTER PROMPTS
    Editable list of "starter prompt" chips shown to end users in
@@ -33,6 +35,7 @@ export function StarterPrompts({ value = [], onChange, className = "" }) {
   }, [value]);
 
   const addPrompt = () => {
+    if (value.length >= MAX_STARTER_PROMPTS) return;
     focusIndexRef.current = value.length;
     update([...value, "New question"]);
   };
@@ -106,6 +109,7 @@ export function StarterPrompts({ value = [], onChange, className = "" }) {
               ref={(el) => (inputRefs.current[index] = el)}
               type="text"
               value={prompt}
+              maxLength={200}
               onChange={(e) => editPrompt(index, e.target.value)}
               onKeyDown={(e) => {
                 if (e.key === "Enter") {
@@ -134,10 +138,20 @@ export function StarterPrompts({ value = [], onChange, className = "" }) {
       <button
         type="button"
         onClick={addPrompt}
-        className="inline-flex items-center gap-2 px-3.5 h-9 rounded-[10px] border border-white/[0.12] text-[12px] font-semibold text-slate-300 hover:border-[#00D4FF]/40 hover:text-[#00D4FF] hover:bg-[#00D4FF]/5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF]"
+        disabled={value.length >= MAX_STARTER_PROMPTS}
+        title={
+          value.length >= MAX_STARTER_PROMPTS
+            ? `You can add up to ${MAX_STARTER_PROMPTS} starter prompts.`
+            : undefined
+        }
+        className="inline-flex items-center gap-2 px-3.5 h-9 rounded-[10px] border border-white/[0.12] text-[12px] font-semibold text-slate-300 hover:border-[#00D4FF]/40 hover:text-[#00D4FF] hover:bg-[#00D4FF]/5 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] disabled:opacity-50 disabled:cursor-not-allowed"
       >
         <Plus className="h-3.5 w-3.5" />
-        <span>Add starter prompt</span>
+        <span>
+          {value.length >= MAX_STARTER_PROMPTS
+            ? `Maximum ${MAX_STARTER_PROMPTS} prompts`
+            : "Add starter prompt"}
+        </span>
       </button>
     </div>
   );

@@ -629,7 +629,15 @@ export default function ApplicationDetail() {
       fetchAppData(); // Refresh widget config
     } catch (e) {
       console.error(e);
-      toast.error("Failed to update widget credentials.");
+      const detail = e?.response?.data?.error?.message || e?.response?.data?.detail;
+      const validationMessage = Array.isArray(detail)
+        ? detail.map((issue) => issue?.msg).filter(Boolean).join(" ")
+        : detail;
+      toast.error(
+        typeof validationMessage === "string" && validationMessage
+          ? validationMessage
+          : "Failed to update widget configuration."
+      );
     }
   };
 
@@ -1047,7 +1055,7 @@ export default function ApplicationDetail() {
     backendUrl: "${BACKEND_URL}"
   };
 </script>
-<script src="${FRONTEND_URL}/widget/widget.js?v=6" async></script>`
+<script src="${FRONTEND_URL}/widget/widget.js?v=7" async></script>`
     : "";
 
   const copyToClipboard = (text, type) => {
@@ -1869,6 +1877,7 @@ export default function ApplicationDetail() {
                         id="widget-launcher"
                         type="text"
                         value={launcherLabel}
+                        maxLength={100}
                         onChange={(e) => setLauncherLabel(e.target.value)}
                         data-testid="widget-launcher-label"
                       />
@@ -1879,6 +1888,7 @@ export default function ApplicationDetail() {
                         id="widget-placeholder"
                         type="text"
                         value={placeholderText}
+                        maxLength={255}
                         onChange={(e) => setPlaceholderText(e.target.value)}
                       />
                     </Field>
@@ -2033,10 +2043,19 @@ export default function ApplicationDetail() {
 
             {/* Live Preview */}
             <Card className="lg:col-span-1 p-6 space-y-4">
-              <div className="flex items-center gap-2">
+              <div className="flex items-center justify-between gap-2">
                 <Eye className="h-4 w-4 text-[#00D4FF]" aria-hidden="true" />
-                <span className="text-card-title text-white">Interactive Live Preview</span>
+                <span className="text-card-title text-white flex-1">Interactive Live Preview</span>
+                <Badge variant={isWidgetEnabled ? "success" : "neutral"}>
+                  {isWidgetEnabled ? "Enabled" : "Disabled"}
+                </Badge>
               </div>
+              {!isWidgetEnabled && (
+                <p className="text-[10px] leading-relaxed text-amber-300">
+                  The preview shows your saved appearance, but visitors will not see the widget
+                  while it is disabled.
+                </p>
+              )}
 
               {/* Chat panel - mirrors the real widget theme tokens */}
               <div
@@ -2082,7 +2101,7 @@ export default function ApplicationDetail() {
 
                   {/* Starter prompt chips (shown to help users begin) */}
                   {starterPrompts.length > 0 && (
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex flex-wrap justify-end gap-1.5">
                       {starterPrompts.map((prompt, i) => (
                         <span
                           key={i}
@@ -2112,7 +2131,7 @@ export default function ApplicationDetail() {
                       color: pv.mutedText,
                     }}
                   >
-                    {placeholderText}
+                    {placeholderText || "Type your message..."}
                   </div>
                   <div
                     className="h-6 w-12 rounded-[8px] flex items-center justify-center text-[9px] font-bold flex-shrink-0"
