@@ -360,7 +360,7 @@ export default function ApplicationDetail() {
           setPlaceholderText(widgetRes.data.placeholder_text || "Type your message...");
           setIsWidgetEnabled(widgetRes.data.is_enabled);
           setPageTextSelectionEnabled(
-            widgetRes.data.page_text_selection_enabled !== false
+            widgetRes.data.page_text_selection_enabled === true
           );
           setWidgetAccent(widgetRes.data.accent_color || DEFAULT_WIDGET_ACCENT);
           // Backend-persisted starter prompt chips.

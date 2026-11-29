@@ -144,7 +144,7 @@ class WidgetResponse(BaseModel):
     accent_color: str | None = None
     starter_prompts: list[str] | None = None
     is_enabled: bool
-    page_text_selection_enabled: bool = True
+    page_text_selection_enabled: bool
     created_at: datetime
     updated_at: datetime
 
@@ -166,7 +166,7 @@ class PublicWidgetConfigurationResponse(BaseModel):
     lead_consent_text: str
     lead_consent_text_version: str
     is_enabled: bool
-    page_text_selection_enabled: bool = True
+    page_text_selection_enabled: bool
 
 
 class WidgetSessionRequest(BaseModel):

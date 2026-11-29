@@ -535,8 +535,7 @@
       if (outsidePointerStart) {
         const moved = Math.abs(event.clientX - outsidePointerStart.x) > 4
           || Math.abs(event.clientY - outsidePointerStart.y) > 4;
-        const hasSelection = pageTextSelectionEnabled
-          && Boolean(window.getSelection()?.toString().trim());
+        const hasSelection = Boolean(window.getSelection()?.toString().trim());
         outsidePointerStart = null;
         if (!moved || !hasSelection) {
           clearSelectionContext();
@@ -749,7 +748,7 @@
         panelSize = ["compact", "standard", "wide"].includes(data.panel_size)
           ? data.panel_size
           : "standard";
-        pageTextSelectionEnabled = data.page_text_selection_enabled !== false;
+        pageTextSelectionEnabled = data.page_text_selection_enabled === true;
         greetingMessage = data.welcome_message || greetingMessage;
         placeholderText = data.placeholder_text || placeholderText;
         // Launcher label wins; fall back to the application display name.

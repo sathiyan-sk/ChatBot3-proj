@@ -5,7 +5,11 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
-from app.api.schemas.widgets import CreateWidgetRequest, UpdateWidgetRequest
+from app.api.schemas.widgets import (
+    CreateWidgetRequest,
+    PublicWidgetConfigurationResponse,
+    UpdateWidgetRequest,
+)
 from app.modules.widgets.application.services import WidgetApplicationService
 from app.modules.widgets.domain.entities import Widget
 
@@ -120,3 +124,20 @@ def test_public_widget_configuration_includes_layout_options():
     assert config["launcher_position"] == "left"
     assert config["panel_size"] == "wide"
     assert config["page_text_selection_enabled"] is False
+    public_response = PublicWidgetConfigurationResponse(
+        **config,
+        lead_consent_text="Consent text",
+        lead_consent_text_version="1",
+    )
+    assert public_response.page_text_selection_enabled is False
+
+    with pytest.raises(ValidationError):
+        PublicWidgetConfigurationResponse(
+            **{
+                key: value
+                for key, value in config.items()
+                if key != "page_text_selection_enabled"
+            },
+            lead_consent_text="Consent text",
+            lead_consent_text_version="1",
+        )
