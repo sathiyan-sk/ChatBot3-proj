@@ -1,6 +1,15 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { Layers, Database, MessageSquare, Activity, LogOut, User } from "lucide-react";
+import {
+  Layers,
+  Database,
+  MessageSquare,
+  Activity,
+  LogOut,
+  User,
+  Moon,
+  Sun,
+} from "lucide-react";
 import { Button } from "@/components/ui/Primitives";
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
@@ -11,7 +20,7 @@ const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "http://localhost:8000";
    tokens so it lines up with every page shell (max-w-[1400px]).
    ============================================================ */
 
-export default function Navbar({ onLogout }) {
+export default function Navbar({ onLogout, theme = "dark", onToggleTheme }) {
   const location = useLocation();
   const currentPath = location.pathname;
   const [health, setHealth] = useState(null);
@@ -85,7 +94,7 @@ useEffect(() => {
         >
           <span className="relative flex-shrink-0">
             <span className="absolute -inset-0.5 rounded-[10px] bg-gradient-to-r from-[#00D4FF] to-[#2563EB] opacity-60 blur-[6px] group-hover:opacity-90 transition duration-300" />
-            <span className="relative block bg-[#0B1221] p-1.5 rounded-[10px] border border-white/[0.10]">
+            <span className="admin-theme-brand-mark relative block bg-[#0B1221] p-1.5 rounded-[10px] border border-white/[0.10]">
               <Layers className="h-4 w-4 text-[#00D4FF]" />
             </span>
           </span>
@@ -117,7 +126,7 @@ useEffect(() => {
           </Link>
         </nav>
 
-        {/* Right controls: health + user + logout */}
+        {/* Right controls: health + theme + user + logout */}
         <div className="flex items-center gap-3 flex-shrink-0">
           {/* Health Status Indicator */}
           <div
@@ -128,6 +137,25 @@ useEffect(() => {
             <Activity className="h-3.5 w-3.5" />
             <span>{healthLabel}</span>
           </div>
+
+          {isLoggedIn && currentPath !== "/login" && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              className="admin-theme-toggle inline-flex h-8 items-center gap-1.5 rounded-[10px] border border-white/[0.10] bg-white/[0.04] px-2.5 text-[11px] font-semibold text-slate-300 transition hover:bg-white/[0.08] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF]"
+              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+              aria-pressed={theme === "light"}
+              data-testid="theme-toggle"
+            >
+              {theme === "dark" ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+              <span className="hidden sm:inline">{theme === "dark" ? "Light" : "Dark"}</span>
+            </button>
+          )}
 
           {/* User + Logout (only when logged in) */}
           {isLoggedIn && (

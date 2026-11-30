@@ -44,6 +44,37 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+.admin-theme-root {
+  min-height: 100vh;
+  flex: 1;
+  background-color: var(--color-dark);
+  color: #ffffff;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.admin-theme-root[data-admin-theme="light"] {
+  color-scheme: light;
+  --color-accent: #0F6674;
+  --color-accent-strong: #2563EB;
+  --color-ink: #18343A;
+  --color-surface: #E1EFF2;
+  --color-surface-inset: #F6FAFB;
+  --admin-canvas: #F3F9FA;
+  --admin-card: #E1EFF2;
+  --admin-raised: #FFFFFF;
+  --admin-inset: #F6FAFB;
+  --admin-secondary: #B8D8E0;
+  --admin-accent: #0F6674;
+  --admin-accent-bright: #17A2B8;
+  --admin-text: #18343A;
+  --admin-muted: #526A70;
+  --admin-subtle: #668088;
+  --admin-border: #C7DDE1;
+  min-height: 100vh;
+  background-color: var(--admin-canvas);
+  color: var(--admin-text);
+}
+
 #root {
   min-height: 100vh;
   width: 100%;
@@ -93,12 +124,157 @@ body {
   }
 }
 
+.admin-theme-root[data-admin-theme="light"] .surface-card {
+  background-color: var(--admin-card) !important;
+  border-color: var(--admin-border) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] .surface-elevated {
+  background-color: var(--admin-raised) !important;
+  border-color: var(--admin-border) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] .surface-inset {
+  background-color: var(--admin-inset) !important;
+  border-color: var(--admin-border) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] .divider {
+  border-color: var(--admin-border) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="text-white"] {
+  color: var(--admin-text) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="text-slate-50"],
+.admin-theme-root[data-admin-theme="light"] [class~="text-slate-100"],
+.admin-theme-root[data-admin-theme="light"] [class~="text-slate-200"],
+.admin-theme-root[data-admin-theme="light"] [class~="text-slate-300"] {
+  color: var(--admin-text) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="text-slate-400"],
+.admin-theme-root[data-admin-theme="light"] [class~="text-slate-500"] {
+  color: var(--admin-muted) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="text-slate-600"] {
+  color: var(--admin-subtle) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="text-[#00D4FF]"],
+.admin-theme-root[data-admin-theme="light"] [class~="hover:text-[#00D4FF]"]:hover,
+.admin-theme-root[data-admin-theme="light"] [class~="text-[#9BEAFF]"] {
+  color: var(--admin-accent) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class*="border-white/"],
+.admin-theme-root[data-admin-theme="light"] [class~="border-white"] {
+  border-color: var(--admin-border) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="bg-white/[0.01]"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-white/[0.02]"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-white/[0.03]"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-white/[0.04]"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-white/[0.05]"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-white/[0.06]"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-white/[0.08]"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-white/[0.10]"] {
+  background-color: rgba(15, 102, 116, 0.045) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="hover:bg-white/[0.03]"]:hover,
+.admin-theme-root[data-admin-theme="light"] [class~="hover:bg-white/[0.04]"]:hover,
+.admin-theme-root[data-admin-theme="light"] [class~="hover:bg-white/[0.05]"]:hover,
+.admin-theme-root[data-admin-theme="light"] [class~="hover:bg-white/[0.06]"]:hover,
+.admin-theme-root[data-admin-theme="light"] [class~="hover:bg-white/[0.08]"]:hover,
+.admin-theme-root[data-admin-theme="light"] [class~="hover:bg-white/[0.10]"]:hover {
+  background-color: rgba(15, 102, 116, 0.08) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="bg-[#0B1221]"]:not(.admin-theme-brand-mark),
+.admin-theme-root[data-admin-theme="light"] [class~="bg-[#0b1221]"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-[#0D1526]"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-[#0d1526]"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-surface"] {
+  background-color: var(--admin-inset) !important;
+  color: var(--admin-text) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class*="bg-[#0B1221]/"],
+.admin-theme-root[data-admin-theme="light"] [class*="bg-[#0b1221]/"] {
+  background-color: rgba(15, 102, 116, 0.04) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class*="bg-[#040914]/"] {
+  background-color: rgba(24, 52, 58, 0.36) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="bg-[#00D4FF]"] {
+  background-color: var(--admin-accent) !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="text-[#040914]"] {
+  color: #ffffff !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="bg-gradient-to-r"] {
+  background-image: linear-gradient(110deg, #0F6674, #087C8D) !important;
+  color: #ffffff !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="bg-[#2563EB]"][class~="text-white"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-gradient-to-r"][class~="text-white"] {
+  color: #ffffff !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="hover:text-white"]:hover {
+  color: var(--admin-text) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="hover:border-white/[0.20]"]:hover,
+.admin-theme-root[data-admin-theme="light"] [class~="hover:border-white/[0.30]"]:hover {
+  border-color: #9ABCC4 !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] .admin-theme-toggle {
+  border-color: var(--admin-border) !important;
+  background-color: var(--admin-raised) !important;
+  color: var(--admin-accent) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] .admin-theme-brand-mark {
+  background-color: #0B1221 !important;
+  border-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="surface-card"] {
+  background-color: var(--admin-card) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="surface-elevated"] {
+  background-color: var(--admin-raised) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="surface-inset"] {
+  background-color: var(--admin-inset) !important;
+}
+
 /* Native select option lists render in the OS layer, so give them
    an opaque background + readable text instead of the translucent
    control background. */
 select option {
   background-color: #0d1526;
   color: #e2e8f0;
+}
+
+.admin-theme-root[data-admin-theme="light"] select option {
+  background-color: var(--admin-raised);
+  color: var(--admin-text);
 }
 
 /* Accessibility: skip link is hidden until it receives keyboard focus */
