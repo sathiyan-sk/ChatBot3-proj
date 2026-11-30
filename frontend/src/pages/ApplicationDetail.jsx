@@ -1917,174 +1917,22 @@ export default function ApplicationDetail() {
                     )}
                   </div>
 
-                  <div className="space-y-3">
-                    <span className="text-card-title text-white text-[14px]">
-                      Branding & Launcher
-                    </span>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <Field
-                        label="Chat Header Title"
-                        htmlFor="widget-launcher"
-                        hint="Shown in the chat panel header and announced by the launcher."
-                      >
-                        <Input
-                          id="widget-launcher"
-                          type="text"
-                          value={launcherLabel}
-                          maxLength={100}
-                          onChange={(event) =>
-                            updateWidgetDraft(setLauncherLabel, event.target.value)
-                          }
-                          data-testid="widget-launcher-label"
-                        />
-                      </Field>
-                      <Field
-                        label="Logo / Avatar Image URL"
-                        htmlFor="widget-avatar-url"
-                        hint="Optional public HTTPS image. It appears in the chat header and launcher."
-                      >
-                        <Input
-                          id="widget-avatar-url"
-                          type="url"
-                          value={avatarUrl}
-                          maxLength={2048}
-                          placeholder="https://example.com/logo.png"
-                          onChange={(event) =>
-                            updateWidgetDraft(setAvatarUrl, event.target.value)
-                          }
-                        />
-                      </Field>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <Field label="Launcher Shape" htmlFor="widget-launcher-shape">
-                        <Select
-                          id="widget-launcher-shape"
-                          value={launcherShape}
-                          onChange={(event) =>
-                            updateWidgetDraft(setLauncherShape, event.target.value)
-                          }
-                        >
-                          <option value="circle">Circle</option>
-                          <option value="rounded_square">Rounded square</option>
-                          <option value="pill">Pill</option>
-                        </Select>
-                      </Field>
-                      <Field label="Launcher Icon" htmlFor="widget-launcher-icon">
-                        <Select
-                          id="widget-launcher-icon"
-                          value={launcherIcon}
-                          onChange={(event) =>
-                            updateWidgetDraft(setLauncherIcon, event.target.value)
-                          }
-                        >
-                          <option value="chat">Chat</option>
-                          <option value="sparkles">Sparkles</option>
-                          <option value="help">Help</option>
-                          <option value="headset">Support headset</option>
-                        </Select>
-                      </Field>
-                    </div>
-                  </div>
+                  <span className="text-card-title text-white text-[14px]">
+                    Theme & Colours
+                  </span>
 
-                  <Field
-                    label="Greeting Message"
-                    htmlFor="widget-greeting"
-                    hint="Shown as the first assistant message. Up to 1,000 characters."
-                  >
-                    <Textarea
-                      id="widget-greeting"
-                      value={greetingMsg}
-                      onChange={(event) =>
-                        updateWidgetDraft(setGreetingMsg, event.target.value)
-                      }
-                      maxLength={1000}
-                      rows={3}
-                      data-testid="widget-greeting-input"
-                    />
-                  </Field>
-
-                  {/* Starter prompts & FAQs */}
-                  <div className="pt-4 border-t border-white/[0.06]">
-                    <div className="flex items-center gap-2 mb-1">
-                      <MessageSquare className="h-3.5 w-3.5 text-[#00D4FF]" aria-hidden="true" />
-                      <span className="text-card-title text-white text-[14px]">
-                        Starter prompts & FAQs
-                      </span>
-                    </div>
-                    <span className="block text-eyebrow text-slate-500 mb-3">
-                      Starter prompt chips
-                    </span>
-                    <StarterPrompts
-                      value={starterPrompts}
-                      onChange={(prompts) =>
-                        updateWidgetDraft(setStarterPrompts, prompts)
-                      }
-                    />
-                    <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">
-                      Drag to reorder. These chips are shown above the input to help users start a
-                      conversation.
-                    </p>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="max-w-xl">
                     <Field label="Theme" htmlFor="widget-theme">
                       <Select
                         id="widget-theme"
                         value={widgetTheme}
-                        onChange={(e) => updateWidgetDraft(setWidgetTheme, e.target.value)}
+                        onChange={(event) =>
+                          updateWidgetDraft(setWidgetTheme, event.target.value)
+                        }
                       >
                         <option value="light">Light</option>
                         <option value="dark">Dark</option>
                       </Select>
-                    </Field>
-                    <Field
-                      label="Launcher Position"
-                      htmlFor="widget-position"
-                      hint="Choose which lower corner holds the launcher."
-                    >
-                      <Select
-                        id="widget-position"
-                        value={widgetPosition}
-                        onChange={(event) =>
-                          updateWidgetDraft(setWidgetPosition, event.target.value)
-                        }
-                        data-testid="widget-position"
-                      >
-                        <option value="right">Bottom right</option>
-                        <option value="left">Bottom left</option>
-                      </Select>
-                    </Field>
-                    <Field
-                      label="Panel Size"
-                      htmlFor="widget-panel-size"
-                      hint="Desktop preset; mobile uses a full-screen panel."
-                    >
-                      <Select
-                        id="widget-panel-size"
-                        value={widgetPanelSize}
-                        onChange={(event) =>
-                          updateWidgetDraft(setWidgetPanelSize, event.target.value)
-                        }
-                        data-testid="widget-panel-size"
-                      >
-                        <option value="compact">Compact (320 × 480)</option>
-                        <option value="standard">Standard (360 × 560)</option>
-                        <option value="wide">Wide (420 × 640)</option>
-                      </Select>
-                    </Field>
-                  </div>
-
-                  <div className="max-w-xl">
-                    <Field label="Placeholder Text" htmlFor="widget-placeholder">
-                      <Input
-                        id="widget-placeholder"
-                        type="text"
-                        value={placeholderText}
-                        maxLength={255}
-                        onChange={(e) =>
-                          updateWidgetDraft(setPlaceholderText, e.target.value)
-                        }
-                      />
                     </Field>
                   </div>
 
@@ -2196,6 +2044,150 @@ export default function ApplicationDetail() {
                     </div>
                   </div>
 
+                  <div className="space-y-3">
+                    <span className="text-card-title text-white text-[14px]">
+                      Branding & Launcher
+                    </span>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <Field
+                        label="Chat Header Title"
+                        htmlFor="widget-launcher"
+                        hint="Shown in the chat panel header and announced by the launcher."
+                      >
+                        <Input
+                          id="widget-launcher"
+                          type="text"
+                          value={launcherLabel}
+                          maxLength={100}
+                          onChange={(event) =>
+                            updateWidgetDraft(setLauncherLabel, event.target.value)
+                          }
+                          data-testid="widget-launcher-label"
+                        />
+                      </Field>
+                      <Field
+                        label="Logo / Avatar Image URL"
+                        htmlFor="widget-avatar-url"
+                        hint="Optional public HTTPS image. It appears in the chat header and launcher."
+                      >
+                        <Input
+                          id="widget-avatar-url"
+                          type="url"
+                          value={avatarUrl}
+                          maxLength={2048}
+                          placeholder="https://example.com/logo.png"
+                          onChange={(event) =>
+                            updateWidgetDraft(setAvatarUrl, event.target.value)
+                          }
+                        />
+                      </Field>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <Field label="Launcher Shape" htmlFor="widget-launcher-shape">
+                        <Select
+                          id="widget-launcher-shape"
+                          value={launcherShape}
+                          onChange={(event) =>
+                            updateWidgetDraft(setLauncherShape, event.target.value)
+                          }
+                        >
+                          <option value="circle">Circle</option>
+                          <option value="rounded_square">Rounded square</option>
+                          <option value="pill">Pill</option>
+                        </Select>
+                      </Field>
+                      <Field label="Launcher Icon" htmlFor="widget-launcher-icon">
+                        <Select
+                          id="widget-launcher-icon"
+                          value={launcherIcon}
+                          onChange={(event) =>
+                            updateWidgetDraft(setLauncherIcon, event.target.value)
+                          }
+                        >
+                          <option value="chat">Chat</option>
+                          <option value="sparkles">Sparkles</option>
+                          <option value="help">Help</option>
+                          <option value="headset">Support headset</option>
+                        </Select>
+                      </Field>
+                    </div>
+                    <div className="max-w-xl">
+                      <Field
+                        label="Launcher Position"
+                        htmlFor="widget-position"
+                        hint="Choose which lower corner holds the launcher."
+                      >
+                        <Select
+                          id="widget-position"
+                          value={widgetPosition}
+                          onChange={(event) =>
+                            updateWidgetDraft(setWidgetPosition, event.target.value)
+                          }
+                          data-testid="widget-position"
+                        >
+                          <option value="right">Bottom right</option>
+                          <option value="left">Bottom left</option>
+                        </Select>
+                      </Field>
+                    </div>
+                  </div>
+
+                  <span className="text-card-title text-white text-[14px]">
+                    Other Settings
+                  </span>
+
+                  <Field
+                    label="Greeting Message"
+                    htmlFor="widget-greeting"
+                    hint="Shown as the first assistant message. Up to 1,000 characters."
+                  >
+                    <Textarea
+                      id="widget-greeting"
+                      value={greetingMsg}
+                      onChange={(event) =>
+                        updateWidgetDraft(setGreetingMsg, event.target.value)
+                      }
+                      maxLength={1000}
+                      rows={3}
+                      data-testid="widget-greeting-input"
+                    />
+                  </Field>
+
+                  <div className="max-w-xl">
+                    <Field
+                      label="Panel Size"
+                      htmlFor="widget-panel-size"
+                      hint="Desktop preset; mobile uses a full-screen panel."
+                    >
+                      <Select
+                        id="widget-panel-size"
+                        value={widgetPanelSize}
+                        onChange={(event) =>
+                          updateWidgetDraft(setWidgetPanelSize, event.target.value)
+                        }
+                        data-testid="widget-panel-size"
+                      >
+                        <option value="compact">Compact (320 × 480)</option>
+                        <option value="standard">Standard (360 × 560)</option>
+                        <option value="wide">Wide (420 × 640)</option>
+                      </Select>
+                    </Field>
+                  </div>
+
+                  <div className="max-w-xl">
+                    <Field label="Placeholder Text" htmlFor="widget-placeholder">
+                      <Input
+                        id="widget-placeholder"
+                        type="text"
+                        value={placeholderText}
+                        maxLength={255}
+                        onChange={(e) =>
+                          updateWidgetDraft(setPlaceholderText, e.target.value)
+                        }
+                      />
+                    </Field>
+                  </div>
+
                   <fieldset className="space-y-3 rounded-card border border-white/[0.08] p-4">
                     <legend className="px-2 text-card-title text-white text-[14px]">
                       Widget availability & interactions
@@ -2232,6 +2224,29 @@ export default function ApplicationDetail() {
                       </p>
                     </div>
                   </fieldset>
+
+                  {/* Starter prompts & FAQs */}
+                  <div className="pt-4 border-t border-white/[0.06]">
+                    <div className="flex items-center gap-2 mb-1">
+                      <MessageSquare className="h-3.5 w-3.5 text-[#00D4FF]" aria-hidden="true" />
+                      <span className="text-card-title text-white text-[14px]">
+                        Starter prompts & FAQs
+                      </span>
+                    </div>
+                    <span className="block text-eyebrow text-slate-500 mb-3">
+                      Starter prompt chips
+                    </span>
+                    <StarterPrompts
+                      value={starterPrompts}
+                      onChange={(prompts) =>
+                        updateWidgetDraft(setStarterPrompts, prompts)
+                      }
+                    />
+                    <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">
+                      Drag to reorder. These chips are shown above the input to help users start a
+                      conversation.
+                    </p>
+                  </div>
 
                   <div className="pt-4 border-t border-white/[0.06] flex items-center justify-end">
                     <Button
