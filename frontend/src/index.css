@@ -57,19 +57,21 @@ body {
   --color-accent: #0F6674;
   --color-accent-strong: #2563EB;
   --color-ink: #18343A;
-  --color-surface: #E1EFF2;
-  --color-surface-inset: #F6FAFB;
-  --admin-canvas: #F3F9FA;
-  --admin-card: #E1EFF2;
-  --admin-raised: #FFFFFF;
-  --admin-inset: #F6FAFB;
-  --admin-secondary: #B8D8E0;
+  --color-surface: #F1EBDD;
+  --color-surface-inset: #F7F4EC;
+  --admin-canvas: #FAF7F0;
+  --admin-card: #F1EBDD;
+  --admin-raised: #FFFEFA;
+  --admin-inset: #F7F4EC;
+  --admin-secondary: #DDEBE7;
   --admin-accent: #0F6674;
   --admin-accent-bright: #17A2B8;
+  --admin-gold: #D6A84F;
+  --admin-gold-text: #805600;
   --admin-text: #18343A;
-  --admin-muted: #526A70;
-  --admin-subtle: #668088;
-  --admin-border: #C7DDE1;
+  --admin-muted: #586B6C;
+  --admin-subtle: #6D7C79;
+  --admin-border: #DBD3C3;
   min-height: 100vh;
   background-color: var(--admin-canvas);
   color: var(--admin-text);
@@ -161,6 +163,28 @@ body {
 
 .admin-theme-root[data-admin-theme="light"] [class~="text-slate-600"] {
   color: var(--admin-subtle) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="text-amber-200"],
+.admin-theme-root[data-admin-theme="light"] [class~="text-amber-300"],
+.admin-theme-root[data-admin-theme="light"] [class~="text-amber-400"],
+.admin-theme-root[data-admin-theme="light"] [class~="text-amber-500"],
+.admin-theme-root[data-admin-theme="light"] [class~="text-amber-600"],
+.admin-theme-root[data-admin-theme="light"] [class~="text-amber-400/80"] {
+  color: var(--admin-gold-text) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="bg-amber-500/10"],
+.admin-theme-root[data-admin-theme="light"] [class~="bg-amber-500/[0.07]"] {
+  background-color: rgba(214, 168, 79, 0.16) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class~="bg-amber-400"] {
+  background-color: var(--admin-gold) !important;
+}
+
+.admin-theme-root[data-admin-theme="light"] [class*="border-amber-500/"] {
+  border-color: rgba(128, 86, 0, 0.24) !important;
 }
 
 .admin-theme-root[data-admin-theme="light"] [class~="text-[#00D4FF]"],
