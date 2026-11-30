@@ -155,6 +155,10 @@ export default function ApplicationDetail() {
   const [settingsSaveError, setSettingsSaveError] = useState("");
   const settingsLoadIdRef = useRef(0);
   const [widgetCfg, setWidgetCfg] = useState(null);
+  const [isWidgetDraftDirty, setIsWidgetDraftDirty] = useState(false);
+  const widgetDraftDirtyRef = useRef(false);
+  const widgetDraftVersionRef = useRef(0);
+  const widgetDraftApplicationIdRef = useRef(id);
   const parserOptions = providerCatalog?.parsers || [];
   const embeddingOptions = providerCatalog?.embeddings || [];
   const llmOptions = providerCatalog?.llms || [];
@@ -322,6 +326,12 @@ export default function ApplicationDetail() {
   };
 
   const fetchAppData = async () => {
+    if (widgetDraftApplicationIdRef.current !== id) {
+      widgetDraftApplicationIdRef.current = id;
+      widgetDraftDirtyRef.current = false;
+      widgetDraftVersionRef.current = 0;
+      setIsWidgetDraftDirty(false);
+    }
     const settingsLoadId = ++settingsLoadIdRef.current;
     setIsLoading(true);
     setLoadError(null);
@@ -357,63 +367,68 @@ export default function ApplicationDetail() {
         // we keep the page quiet and let the admin create one from the form below.
         try {
           const widgetRes = await apiClient.get(`/admin/widgets/application/${id}`);
-          setWidgetCfg(widgetRes.data);
-          setGreetingMsg(widgetRes.data.welcome_message || "");
-          setWidgetTheme(widgetRes.data.theme === "dark" ? "dark" : "light");
-          setWidgetPosition(widgetRes.data.launcher_position === "left" ? "left" : "right");
-          setWidgetPanelSize(
-            WIDGET_PANEL_SIZES[widgetRes.data.panel_size]
-              ? widgetRes.data.panel_size
-              : "standard"
-          );
-          setLauncherShape(
-            ["circle", "rounded_square", "pill"].includes(widgetRes.data.launcher_shape)
-              ? widgetRes.data.launcher_shape
-              : "circle"
-          );
-          setLauncherIcon(
-            ["chat", "sparkles", "help", "headset"].includes(widgetRes.data.launcher_icon)
-              ? widgetRes.data.launcher_icon
-              : "chat"
-          );
-          setAvatarUrl(widgetRes.data.avatar_url || "");
-          setLauncherLabel(
-            widgetRes.data.launcher_label || widgetRes.data.display_name || "Chat with us"
-          );
-          setPlaceholderText(widgetRes.data.placeholder_text || "Type your message...");
-          setIsWidgetEnabled(widgetRes.data.is_enabled);
-          setPageTextSelectionEnabled(
-            widgetRes.data.page_text_selection_enabled === true
-          );
-          setWidgetAccent(widgetRes.data.accent_color || DEFAULT_WIDGET_ACCENT);
-          setUserBubbleColor(widgetRes.data.user_bubble_color || null);
-          setAssistantBubbleColor(widgetRes.data.assistant_bubble_color || null);
-          // Backend-persisted starter prompt chips.
-          setStarterPrompts(
-            Array.isArray(widgetRes.data.starter_prompts)
-              ? widgetRes.data.starter_prompts
-              : DEFAULT_STARTER_PROMPTS
-          );
+          if (!widgetDraftDirtyRef.current) {
+            setWidgetCfg(widgetRes.data);
+            setGreetingMsg(widgetRes.data.welcome_message || "");
+            setWidgetTheme(widgetRes.data.theme === "dark" ? "dark" : "light");
+            setWidgetPosition(widgetRes.data.launcher_position === "left" ? "left" : "right");
+            setWidgetPanelSize(
+              WIDGET_PANEL_SIZES[widgetRes.data.panel_size]
+                ? widgetRes.data.panel_size
+                : "standard"
+            );
+            setLauncherShape(
+              ["circle", "rounded_square", "pill"].includes(widgetRes.data.launcher_shape)
+                ? widgetRes.data.launcher_shape
+                : "circle"
+            );
+            setLauncherIcon(
+              ["chat", "sparkles", "help", "headset"].includes(widgetRes.data.launcher_icon)
+                ? widgetRes.data.launcher_icon
+                : "chat"
+            );
+            setAvatarUrl(widgetRes.data.avatar_url || "");
+            setLauncherLabel(
+              widgetRes.data.launcher_label || widgetRes.data.display_name || "Chat with us"
+            );
+            setPlaceholderText(widgetRes.data.placeholder_text || "Type your message...");
+            setIsWidgetEnabled(widgetRes.data.is_enabled);
+            setPageTextSelectionEnabled(
+              widgetRes.data.page_text_selection_enabled === true
+            );
+            setWidgetAccent(widgetRes.data.accent_color || DEFAULT_WIDGET_ACCENT);
+            setUserBubbleColor(widgetRes.data.user_bubble_color || null);
+            setAssistantBubbleColor(widgetRes.data.assistant_bubble_color || null);
+            setStarterPrompts(
+              Array.isArray(widgetRes.data.starter_prompts)
+                ? widgetRes.data.starter_prompts
+                : DEFAULT_STARTER_PROMPTS
+            );
+            setIsWidgetDraftDirty(false);
+          }
         } catch (error) {
           if (error.response?.status !== 404) {
             console.warn("Failed to load widget configuration for this application", error);
           }
-          setWidgetCfg(null);
-          setGreetingMsg("");
-          setWidgetTheme("light");
-          setWidgetPosition("right");
-          setWidgetPanelSize("standard");
-          setLauncherShape("circle");
-          setLauncherIcon("chat");
-          setAvatarUrl("");
-          setLauncherLabel("Chat with us");
-          setPlaceholderText("Type your message...");
-          setIsWidgetEnabled(true);
-          setPageTextSelectionEnabled(true);
-          setWidgetAccent(DEFAULT_WIDGET_ACCENT);
-          setUserBubbleColor(null);
-          setAssistantBubbleColor(null);
-          setStarterPrompts(DEFAULT_STARTER_PROMPTS);
+          if (!widgetDraftDirtyRef.current) {
+            setWidgetCfg(null);
+            setGreetingMsg("");
+            setWidgetTheme("light");
+            setWidgetPosition("right");
+            setWidgetPanelSize("standard");
+            setLauncherShape("circle");
+            setLauncherIcon("chat");
+            setAvatarUrl("");
+            setLauncherLabel("Chat with us");
+            setPlaceholderText("Type your message...");
+            setIsWidgetEnabled(true);
+            setPageTextSelectionEnabled(true);
+            setWidgetAccent(DEFAULT_WIDGET_ACCENT);
+            setUserBubbleColor(null);
+            setAssistantBubbleColor(null);
+            setStarterPrompts(DEFAULT_STARTER_PROMPTS);
+            setIsWidgetDraftDirty(false);
+          }
         }
 
         // Fetch settings
@@ -599,12 +614,21 @@ export default function ApplicationDetail() {
     }
   };
 
+  const updateWidgetDraft = (setter, value) => {
+    widgetDraftVersionRef.current += 1;
+    widgetDraftDirtyRef.current = true;
+    setIsWidgetDraftDirty(true);
+    setter(value);
+  };
+
   const handleUpdateWidget = async (e) => {
     e.preventDefault();
+    const submittedDraftVersion = widgetDraftVersionRef.current;
+    let savedWidget;
     try {
       if (widgetCfg?.id) {
         // Update existing widget
-        await apiClient.put(`/admin/widgets/${widgetCfg.id}`, {
+        const { data } = await apiClient.put(`/admin/widgets/${widgetCfg.id}`, {
           display_name: widgetCfg.display_name,
           theme: widgetTheme,
           launcher_position: widgetPosition,
@@ -622,10 +646,11 @@ export default function ApplicationDetail() {
           is_enabled: isWidgetEnabled,
           page_text_selection_enabled: pageTextSelectionEnabled,
         });
+        savedWidget = data;
       } else {
         try {
           // Create new widget
-          await apiClient.post("/admin/widgets", {
+          const { data } = await apiClient.post("/admin/widgets", {
             application_id: id,
             display_name: app?.name || "Support Widget",
             theme: widgetTheme,
@@ -644,10 +669,11 @@ export default function ApplicationDetail() {
             is_enabled: isWidgetEnabled,
             page_text_selection_enabled: pageTextSelectionEnabled,
           });
+          savedWidget = data;
         } catch (error) {
           if (error.response?.status === 409) {
             const existing = await apiClient.get(`/admin/widgets/application/${id}`);
-            await apiClient.put(`/admin/widgets/${existing.data.id}`, {
+            const { data } = await apiClient.put(`/admin/widgets/${existing.data.id}`, {
               display_name: existing.data.display_name || app?.name || "Support Widget",
               theme: widgetTheme,
               launcher_position: widgetPosition,
@@ -665,13 +691,18 @@ export default function ApplicationDetail() {
               is_enabled: isWidgetEnabled,
               page_text_selection_enabled: pageTextSelectionEnabled,
             });
+            savedWidget = data;
           } else {
             throw error;
           }
         }
       }
+      setWidgetCfg(savedWidget);
+      if (widgetDraftVersionRef.current === submittedDraftVersion) {
+        widgetDraftDirtyRef.current = false;
+        setIsWidgetDraftDirty(false);
+      }
       toast.success("Widget appearance and access contracts updated!");
-      fetchAppData(); // Refresh widget config
     } catch (e) {
       console.error(e);
       const detail = e?.response?.data?.error?.message || e?.response?.data?.detail;
@@ -939,7 +970,7 @@ export default function ApplicationDetail() {
 
   // Accent changes preview immediately and are persisted when the form is saved.
   const handleAccentChange = (hex) => {
-    setWidgetAccent(hex);
+    updateWidgetDraft(setWidgetAccent, hex);
   };
 
   // Open the edit modal pre-filled from the loaded application
@@ -1870,32 +1901,137 @@ export default function ApplicationDetail() {
             <div className="lg:col-span-2 space-y-6">
               <form onSubmit={handleUpdateWidget}>
                 <Card className="p-6 space-y-5">
-                  <div className="flex items-center gap-2">
-                    <Sliders className="h-4 w-4 text-[#00D4FF]" aria-hidden="true" />
-                    <span className="text-card-title text-white">Widget Appearance</span>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2">
+                      <Sliders className="h-4 w-4 text-[#00D4FF]" aria-hidden="true" />
+                      <span className="text-card-title text-white">Widget Appearance</span>
+                    </div>
+                    {isWidgetDraftDirty && (
+                      <span
+                        className="text-[10px] font-medium text-amber-300"
+                        role="status"
+                        aria-live="polite"
+                      >
+                        Unsaved changes
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="space-y-3">
+                    <span className="text-card-title text-white text-[14px]">
+                      Branding & Launcher
+                    </span>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <Field
+                        label="Chat Header Title"
+                        htmlFor="widget-launcher"
+                        hint="Shown in the chat panel header and announced by the launcher."
+                      >
+                        <Input
+                          id="widget-launcher"
+                          type="text"
+                          value={launcherLabel}
+                          maxLength={100}
+                          onChange={(event) =>
+                            updateWidgetDraft(setLauncherLabel, event.target.value)
+                          }
+                          data-testid="widget-launcher-label"
+                        />
+                      </Field>
+                      <Field
+                        label="Logo / Avatar Image URL"
+                        htmlFor="widget-avatar-url"
+                        hint="Optional public HTTPS image. It appears in the chat header and launcher."
+                      >
+                        <Input
+                          id="widget-avatar-url"
+                          type="url"
+                          value={avatarUrl}
+                          maxLength={2048}
+                          placeholder="https://example.com/logo.png"
+                          onChange={(event) =>
+                            updateWidgetDraft(setAvatarUrl, event.target.value)
+                          }
+                        />
+                      </Field>
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <Field label="Launcher Shape" htmlFor="widget-launcher-shape">
+                        <Select
+                          id="widget-launcher-shape"
+                          value={launcherShape}
+                          onChange={(event) =>
+                            updateWidgetDraft(setLauncherShape, event.target.value)
+                          }
+                        >
+                          <option value="circle">Circle</option>
+                          <option value="rounded_square">Rounded square</option>
+                          <option value="pill">Pill</option>
+                        </Select>
+                      </Field>
+                      <Field label="Launcher Icon" htmlFor="widget-launcher-icon">
+                        <Select
+                          id="widget-launcher-icon"
+                          value={launcherIcon}
+                          onChange={(event) =>
+                            updateWidgetDraft(setLauncherIcon, event.target.value)
+                          }
+                        >
+                          <option value="chat">Chat</option>
+                          <option value="sparkles">Sparkles</option>
+                          <option value="help">Help</option>
+                          <option value="headset">Support headset</option>
+                        </Select>
+                      </Field>
+                    </div>
+                  </div>
+
+                  <Field
+                    label="Greeting Message"
+                    htmlFor="widget-greeting"
+                    hint="Shown as the first assistant message. Up to 1,000 characters."
+                  >
+                    <Textarea
+                      id="widget-greeting"
+                      value={greetingMsg}
+                      onChange={(event) =>
+                        updateWidgetDraft(setGreetingMsg, event.target.value)
+                      }
+                      maxLength={1000}
+                      rows={3}
+                      data-testid="widget-greeting-input"
+                    />
+                  </Field>
+
+                  {/* Starter prompts & FAQs */}
+                  <div className="pt-4 border-t border-white/[0.06]">
+                    <div className="flex items-center gap-2 mb-1">
+                      <MessageSquare className="h-3.5 w-3.5 text-[#00D4FF]" aria-hidden="true" />
+                      <span className="text-card-title text-white text-[14px]">
+                        Starter prompts & FAQs
+                      </span>
+                    </div>
+                    <span className="block text-eyebrow text-slate-500 mb-3">
+                      Starter prompt chips
+                    </span>
+                    <StarterPrompts
+                      value={starterPrompts}
+                      onChange={(prompts) =>
+                        updateWidgetDraft(setStarterPrompts, prompts)
+                      }
+                    />
+                    <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">
+                      Drag to reorder. These chips are shown above the input to help users start a
+                      conversation.
+                    </p>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Field
-                      label="Greeting Message"
-                      htmlFor="widget-greeting"
-                      hint="Shown as the first assistant message. Up to 1,000 characters."
-                    >
-                      <Textarea
-                        id="widget-greeting"
-                        value={greetingMsg}
-                        onChange={(e) => setGreetingMsg(e.target.value)}
-                        maxLength={1000}
-                        rows={3}
-                        data-testid="widget-greeting-input"
-                      />
-                    </Field>
-
                     <Field label="Theme" htmlFor="widget-theme">
                       <Select
                         id="widget-theme"
                         value={widgetTheme}
-                        onChange={(e) => setWidgetTheme(e.target.value)}
+                        onChange={(e) => updateWidgetDraft(setWidgetTheme, e.target.value)}
                       >
                         <option value="light">Light</option>
                         <option value="dark">Dark</option>
@@ -1909,7 +2045,9 @@ export default function ApplicationDetail() {
                       <Select
                         id="widget-position"
                         value={widgetPosition}
-                        onChange={(event) => setWidgetPosition(event.target.value)}
+                        onChange={(event) =>
+                          updateWidgetDraft(setWidgetPosition, event.target.value)
+                        }
                         data-testid="widget-position"
                       >
                         <option value="right">Bottom right</option>
@@ -1924,7 +2062,9 @@ export default function ApplicationDetail() {
                       <Select
                         id="widget-panel-size"
                         value={widgetPanelSize}
-                        onChange={(event) => setWidgetPanelSize(event.target.value)}
+                        onChange={(event) =>
+                          updateWidgetDraft(setWidgetPanelSize, event.target.value)
+                        }
                         data-testid="widget-panel-size"
                       >
                         <option value="compact">Compact (320 × 480)</option>
@@ -1934,76 +2074,18 @@ export default function ApplicationDetail() {
                     </Field>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Field
-                      label="Chat Header Title"
-                      htmlFor="widget-launcher"
-                      hint="Shown in the chat panel header and announced by the launcher."
-                    >
-                      <Input
-                        id="widget-launcher"
-                        type="text"
-                        value={launcherLabel}
-                        maxLength={100}
-                        onChange={(e) => setLauncherLabel(e.target.value)}
-                        data-testid="widget-launcher-label"
-                      />
-                    </Field>
-
+                  <div className="max-w-xl">
                     <Field label="Placeholder Text" htmlFor="widget-placeholder">
                       <Input
                         id="widget-placeholder"
                         type="text"
                         value={placeholderText}
                         maxLength={255}
-                        onChange={(e) => setPlaceholderText(e.target.value)}
+                        onChange={(e) =>
+                          updateWidgetDraft(setPlaceholderText, e.target.value)
+                        }
                       />
                     </Field>
-                  </div>
-
-                  <div className="pt-4 border-t border-white/[0.06] space-y-3">
-                    <span className="text-card-title text-white text-[14px]">
-                      Branding & Launcher
-                    </span>
-                    <Field
-                      label="Logo / Avatar Image URL"
-                      htmlFor="widget-avatar-url"
-                      hint="Optional public HTTPS image. It appears in the chat header and launcher."
-                    >
-                      <Input
-                        id="widget-avatar-url"
-                        type="url"
-                        value={avatarUrl}
-                        maxLength={2048}
-                        placeholder="https://example.com/logo.png"
-                        onChange={(event) => setAvatarUrl(event.target.value)}
-                      />
-                    </Field>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <Field label="Launcher Shape" htmlFor="widget-launcher-shape">
-                        <Select
-                          id="widget-launcher-shape"
-                          value={launcherShape}
-                          onChange={(event) => setLauncherShape(event.target.value)}
-                        >
-                          <option value="circle">Circle</option>
-                          <option value="rounded_square">Rounded square</option>
-                          <option value="pill">Pill</option>
-                        </Select>
-                      </Field>
-                      <Field label="Launcher Icon" htmlFor="widget-launcher-icon">
-                        <Select
-                          id="widget-launcher-icon"
-                          value={launcherIcon}
-                          onChange={(event) => setLauncherIcon(event.target.value)}
-                        >
-                          <option value="chat">Chat</option>
-                          <option value="sparkles">Sparkles</option>
-                          <option value="help">Help</option>
-                          <option value="headset">Support headset</option>
-                        </Select>
-                      </Field>
-                    </div>
                   </div>
 
                   {/* Accent colour - presets + custom picker */}
@@ -2050,7 +2132,8 @@ export default function ApplicationDetail() {
                           id="widget-user-bubble-custom"
                           checked={Boolean(userBubbleColor)}
                           onChange={(event) =>
-                            setUserBubbleColor(
+                            updateWidgetDraft(
+                              setUserBubbleColor,
                               event.target.checked ? "#2563EB" : null
                             )
                           }
@@ -2059,7 +2142,9 @@ export default function ApplicationDetail() {
                         {userBubbleColor ? (
                           <ColorPicker
                             value={userBubbleColor}
-                            onChange={setUserBubbleColor}
+                            onChange={(color) =>
+                              updateWidgetDraft(setUserBubbleColor, color)
+                            }
                             defaultValue="#2563EB"
                           />
                         ) : (
@@ -2078,7 +2163,8 @@ export default function ApplicationDetail() {
                           id="widget-assistant-bubble-custom"
                           checked={Boolean(assistantBubbleColor)}
                           onChange={(event) =>
-                            setAssistantBubbleColor(
+                            updateWidgetDraft(
+                              setAssistantBubbleColor,
                               event.target.checked
                                 ? widgetTheme === "dark"
                                   ? "#273449"
@@ -2091,7 +2177,9 @@ export default function ApplicationDetail() {
                         {assistantBubbleColor ? (
                           <ColorPicker
                             value={assistantBubbleColor}
-                            onChange={setAssistantBubbleColor}
+                            onChange={(color) =>
+                              updateWidgetDraft(setAssistantBubbleColor, color)
+                            }
                             defaultValue={widgetTheme === "dark" ? "#273449" : "#F1F5F9"}
                           />
                         ) : (
@@ -2108,27 +2196,6 @@ export default function ApplicationDetail() {
                     </div>
                   </div>
 
-                  {/* Starter prompts & FAQs */}
-                  <div className="pt-4 border-t border-white/[0.06]">
-                    <div className="flex items-center gap-2 mb-1">
-                      <MessageSquare className="h-3.5 w-3.5 text-[#00D4FF]" aria-hidden="true" />
-                      <span className="text-card-title text-white text-[14px]">
-                        Starter prompts & FAQs
-                      </span>
-                    </div>
-                    <span className="block text-eyebrow text-slate-500 mb-3">
-                      Starter prompt chips
-                    </span>
-                    <StarterPrompts
-                      value={starterPrompts}
-                      onChange={setStarterPrompts}
-                    />
-                    <p className="text-[10px] text-slate-500 mt-2 leading-relaxed">
-                      Drag to reorder. These chips are shown above the input to help users start a
-                      conversation.
-                    </p>
-                  </div>
-
                   <fieldset className="space-y-3 rounded-card border border-white/[0.08] p-4">
                     <legend className="px-2 text-card-title text-white text-[14px]">
                       Widget availability & interactions
@@ -2137,7 +2204,9 @@ export default function ApplicationDetail() {
                       <CheckboxRow
                         id="widget-enabled"
                         checked={isWidgetEnabled}
-                        onChange={(event) => setIsWidgetEnabled(event.target.checked)}
+                        onChange={(event) =>
+                          updateWidgetDraft(setIsWidgetEnabled, event.target.checked)
+                        }
                         label="Enable chat widget"
                       />
                       <p className="ml-[26px] mt-1 text-[10px] leading-relaxed text-slate-500">
@@ -2148,7 +2217,12 @@ export default function ApplicationDetail() {
                       <CheckboxRow
                         id="widget-page-text-selection"
                         checked={pageTextSelectionEnabled}
-                        onChange={(event) => setPageTextSelectionEnabled(event.target.checked)}
+                        onChange={(event) =>
+                          updateWidgetDraft(
+                            setPageTextSelectionEnabled,
+                            event.target.checked
+                          )
+                        }
                         disabled={!isWidgetEnabled}
                         label="Ask about selected page text"
                       />
