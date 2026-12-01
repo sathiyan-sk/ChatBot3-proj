@@ -74,9 +74,9 @@ useEffect(() => {
   const healthLabel = health === "ok" ? "Online" : health === "down" ? "offline" : "...";
 
   const navLinkClass = (active) =>
-    `flex items-center gap-2 px-4 h-8 rounded-[10px] text-[12px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] ${
+    `flex items-center gap-2 px-4 h-8 rounded-[10px] text-[12px] font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-selection-bg)] ${
       active
-        ? "bg-[#00D4FF] text-[#040914] shadow-[0_0_12px_rgba(0,212,255,0.25)]"
+        ? "admin-selection"
         : "text-slate-400 hover:text-white hover:bg-white/[0.06]"
     }`;
 

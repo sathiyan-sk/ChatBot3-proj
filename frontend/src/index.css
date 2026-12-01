@@ -49,11 +49,21 @@ body {
   flex: 1;
   background-color: var(--color-dark);
   color: #ffffff;
+  --admin-selection-bg: #FF6B7A;
+  --admin-selection-text: #040914;
+  --admin-selection-shadow: 0 0 12px rgba(255, 107, 122, 0.38);
+  --admin-selection-soft-bg: rgba(255, 107, 122, 0.15);
+  --admin-selection-soft-text: #FF9AA5;
   transition: background-color 180ms ease, color 180ms ease;
 }
 
 .admin-theme-root[data-admin-theme="light"] {
   color-scheme: light;
+  --admin-selection-bg: #00D4FF;
+  --admin-selection-text: #040914;
+  --admin-selection-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+  --admin-selection-soft-bg: rgba(0, 212, 255, 0.15);
+  --admin-selection-soft-text: #0F6674;
   --color-accent: #0F6674;
   --color-accent-strong: #2563EB;
   --color-ink: #18343A;
@@ -75,6 +85,17 @@ body {
   min-height: 100vh;
   background-color: var(--admin-canvas);
   color: var(--admin-text);
+}
+
+.admin-theme-root .admin-selection {
+  background-color: var(--admin-selection-bg) !important;
+  color: var(--admin-selection-text) !important;
+  box-shadow: var(--admin-selection-shadow) !important;
+}
+
+.admin-theme-root .admin-selection-soft {
+  background-color: var(--admin-selection-soft-bg) !important;
+  color: var(--admin-selection-soft-text) !important;
 }
 
 #root {

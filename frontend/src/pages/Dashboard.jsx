@@ -464,7 +464,7 @@ export default function Dashboard() {
                 aria-pressed={statusFilter === opt.key}
                 className={`px-3 h-8 rounded-[8px] text-[11px] font-semibold transition ${
                   statusFilter === opt.key
-                    ? "bg-[#00D4FF] text-[#040914]"
+                    ? "admin-selection"
                     : "text-slate-400 hover:text-white"
                 }`}
               >

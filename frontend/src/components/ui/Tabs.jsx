@@ -21,9 +21,9 @@ export function Tabs({ tabs, value, onChange, className = "" }) {
             aria-selected={active}
             onClick={() => onChange(tab.key)}
             data-testid={tab.testId}
-            className={`flex items-center gap-2 px-4 py-2 rounded-[10px] text-[11px] font-semibold tracking-wider uppercase transition flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00D4FF] ${
+            className={`flex items-center gap-2 px-4 py-2 rounded-[10px] text-[11px] font-semibold tracking-wider uppercase transition flex-shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-selection-bg)] ${
               active
-                ? "bg-[#00D4FF] text-[#040914] shadow-[0_0_12px_rgba(0,212,255,0.25)]"
+                ? "admin-selection"
                 : "text-slate-400 hover:text-white hover:bg-white/[0.06]"
             }`}
           >

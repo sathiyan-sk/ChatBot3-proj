@@ -197,9 +197,9 @@ export default function DateRangePicker({
                   aria-pressed={isSelected}
                   className={`h-8 rounded-control text-xs transition ${
                     isSelected
-                      ? "bg-[#00D4FF] font-semibold text-[#040914]"
+                      ? "admin-selection font-semibold"
                       : isInRange
-                        ? "bg-[#00D4FF]/15 text-[#9BEAFF]"
+                        ? "admin-selection-soft"
                         : "text-slate-300 hover:bg-white/[0.08]"
                   }`}
                 >
