@@ -501,7 +501,7 @@ export default function LeadsTab({ applicationId, onViewConversation }) {
                 onChange={(event) => setSelectedLead({ ...selectedLead, internal_note: event.target.value })}
               />
             </label>
-            <Button type="submit" disabled={isSaving}>
+            <Button type="submit" disabled={isSaving} className="admin-primary-action">
               {isSaving ? "Saving..." : "Save changes"}
             </Button>
           </form>

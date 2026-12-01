@@ -2251,7 +2251,7 @@ export default function ApplicationDetail() {
                   <div className="pt-4 border-t border-white/[0.06] flex items-center justify-end">
                     <Button
                       type="submit"
-                      className="uppercase tracking-wider"
+                      className="admin-primary-action uppercase tracking-wider"
                       data-testid="widget-save-btn"
                     >
                       Save Widget Appearance
@@ -3095,7 +3095,7 @@ export default function ApplicationDetail() {
               <div className="pt-4 border-t border-white/[0.06] flex items-center justify-end">
                 <Button
                   type="submit"
-                  className="uppercase tracking-wider"
+                  className="admin-primary-action uppercase tracking-wider"
                   disabled={
                     Boolean(settingsLoadError) ||
                     (Boolean(providerCatalog) && !isCurrentLlmSelectionAvailable)
@@ -3126,6 +3126,7 @@ export default function ApplicationDetail() {
               form="app-edit-form"
               loading={isSaving}
               disabled={!formName.trim()}
+              className="admin-primary-action"
             >
               Save Changes
             </Button>

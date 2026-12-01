@@ -52,6 +52,7 @@ body {
   --admin-selection-bg: #FF6B7A;
   --admin-selection-text: #040914;
   --admin-selection-shadow: 0 0 12px rgba(255, 107, 122, 0.38);
+  --admin-selection-offset: #040914;
   --admin-selection-soft-bg: rgba(255, 107, 122, 0.15);
   --admin-selection-soft-text: #FF9AA5;
   transition: background-color 180ms ease, color 180ms ease;
@@ -62,6 +63,7 @@ body {
   --admin-selection-bg: #00D4FF;
   --admin-selection-text: #040914;
   --admin-selection-shadow: 0 0 12px rgba(0, 212, 255, 0.3);
+  --admin-selection-offset: #FAF7F0;
   --admin-selection-soft-bg: rgba(0, 212, 255, 0.15);
   --admin-selection-soft-text: #0F6674;
   --color-accent: #0F6674;
@@ -87,10 +89,17 @@ body {
   color: var(--admin-text);
 }
 
-.admin-theme-root .admin-selection {
+.admin-theme-root .admin-selection,
+.admin-theme-root .admin-primary-action {
   background-color: var(--admin-selection-bg) !important;
+  background-image: none !important;
   color: var(--admin-selection-text) !important;
   box-shadow: var(--admin-selection-shadow) !important;
+}
+
+.admin-theme-root .admin-primary-action:focus-visible {
+  --tw-ring-color: var(--admin-selection-bg);
+  --tw-ring-offset-color: var(--admin-selection-offset);
 }
 
 .admin-theme-root .admin-selection-soft {
@@ -263,11 +272,11 @@ body {
   box-shadow: none !important;
 }
 
-.admin-theme-root[data-admin-theme="light"] [class~="text-[#040914]"] {
+.admin-theme-root[data-admin-theme="light"] [class~="text-[#040914]"]:not(.admin-primary-action) {
   color: #ffffff !important;
 }
 
-.admin-theme-root[data-admin-theme="light"] [class~="bg-gradient-to-r"] {
+.admin-theme-root[data-admin-theme="light"] [class~="bg-gradient-to-r"]:not(.admin-primary-action) {
   background-image: linear-gradient(110deg, #0F6674, #087C8D) !important;
   color: #ffffff !important;
 }

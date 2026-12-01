@@ -700,6 +700,7 @@ export default function Dashboard() {
               form="app-form"
               loading={isSubmitting}
               disabled={!formName.trim()}
+              className="admin-primary-action"
               data-testid="app-form-submit"
             >
               {editingApp ? "Save Changes" : "Create Application"}
